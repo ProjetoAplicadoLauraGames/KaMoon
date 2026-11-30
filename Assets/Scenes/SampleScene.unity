@@ -10188,6 +10188,18 @@ PrefabInstance:
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1356681513270288165, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: m_Size.x
+      value: 1.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 1356681513270288165, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: m_Size.z
+      value: 0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 1356681513270288165, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: m_Center.z
+      value: -0.13
+      objectReference: {fileID: 0}
     - target: {fileID: 1503970948375796773, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
       propertyPath: hotbar
       value: 
