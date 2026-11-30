@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -7,6 +8,8 @@ public class LeitorPistaArmario : MonoBehaviour, IInteragivel
 {
     [Header("Interface da Pista")]
     public GameObject painelNota; // O Painel_NotaArmario
+    [SerializeField] private TextMeshProUGUI textoNota; // O Texto_NotaArmario
+    public PuzzleEstante3D livroCerto; // Referência ao script PuzzleLivro
 
     private GameObject portaArmario;
     [HideInInspector] public bool isOpen = false;
@@ -22,8 +25,11 @@ public class LeitorPistaArmario : MonoBehaviour, IInteragivel
 
     void Start()
     {
-        if (painelNota != null)
+        if (painelNota != null) {
             painelNota.SetActive(false);
+            textoNota.text = "MANUAL DE PROTOCOLO DE EMERGÊNCIA\n\nEm caso de sobrecarga do reator, levantar imediatamente o " + (livroCerto.indiceLivroCorreto + 1) + "º livro da segunda linha.\n\nPS: Boa sorte, contamos em si.";
+            
+        }
         
         portaArmario = transform.GetChild(0).gameObject;
         lockerCollider = GetComponent<Collider>();
@@ -64,7 +70,7 @@ public class LeitorPistaArmario : MonoBehaviour, IInteragivel
         if (painelNota != null)
             painelNota.SetActive(true);
 
-        Debug.Log("<color=cyan>[ARM�RIO]</color> Player 1 abriu a nota com a pista!");
+        Debug.Log("<color=cyan>[ARMARIO]</color> Player 1 abriu a nota com a pista!");
     }
 
     public void FecharNota()

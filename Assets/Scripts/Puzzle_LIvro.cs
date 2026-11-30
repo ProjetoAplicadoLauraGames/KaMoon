@@ -6,13 +6,13 @@ using UnityEngine.InputSystem;
 
 public class PuzzleEstante3D : MonoBehaviour
 {
-    [Header("Estrutura da UI / C�mara")]
+    [Header("Estrutura da UI / Camara")]
     public GameObject painelEstanteUI;
     public Camera cameraEstante;
 
     [Header("Objetos 3D dos Livros")]
     public Transform[] livrosPrateleiraBaixo;
-    public int indiceLivroCorreto = 4;
+    [HideInInspector] public int indiceLivroCorreto;
 
     [Header("Movimento da Alavanca")]
     public Vector3 deslocamentoPuxar = new Vector3(0f, -0.04f, 0.10f);
@@ -53,6 +53,9 @@ public class PuzzleEstante3D : MonoBehaviour
                 }
             }
         }
+
+        Debug.Log(livrosPrateleiraBaixo.Length);
+        indiceLivroCorreto = Random.Range(0, livrosPrateleiraBaixo.Length - 1);
 
         if (cursorSelecao != null) cursorSelecao.SetActive(false);
         if (cameraEstante != null) cameraEstante.enabled = false;
