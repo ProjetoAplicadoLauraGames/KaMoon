@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
 {
-    [Header("Câmara Fixa & UI (Mesmo sistema da Estante/TVs)")]
+    [Header("Cï¿½mara Fixa & UI (Mesmo sistema da Estante/TVs)")]
     public GameObject painelSintonizadorUI;
     public Camera cameraSintonizador;
 
@@ -14,23 +14,25 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
     public LineRenderer linhaAlvo;
     [Tooltip("LineRenderer para a onda do jogador (cor amarela/verde)")]
     public LineRenderer linhaJogador;
-    [Tooltip("Opcional: o botão amarelo do rádio para rodar enquanto sintonizas")]
+    [Tooltip("Opcional: o botï¿½o amarelo do rï¿½dio para rodar enquanto sintonizas")]
     public Transform botaoRotativo;
 
-    [Header("Dimensões do Visor 3D (Ajustar ao retângulo do rádio)")]
+    [Header("Dimensï¿½es do Visor 3D (Ajustar ao retï¿½ngulo do rï¿½dio)")]
     public float larguraVisor = 0.28f;
     public float alturaMaximaOnda = 0.07f;
     public int resolucaoPontos = 60;
 
-    [Header("Dificuldade & Sintonização")]
+    [Header("Dificuldade & Sintonizaï¿½ï¿½o")]
     public float toleranciaFrequencia = 0.35f;
     public float toleranciaAmplitude = 0.12f;
     public float tempoParaConfirmar = 2.0f;
 
-    [Header("Áudio (Opcional)")]
+    [Header("ï¿½udio (Opcional)")]
     public AudioSource audioEstatica;
     public AudioSource audioFeedback;
     public AudioClip somSintonizado;
+
+    private AudioSource audioSource;
 
     private float freqAlvo;
     private float ampAlvo;
@@ -47,6 +49,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
 
     void Awake()
     {
+        audioSource = GetComponent<AudioSource>();
         if (cameraSintonizador != null) cameraSintonizador.enabled = false;
         if (painelSintonizadorUI != null) painelSintonizadorUI.SetActive(false);
     }
@@ -87,6 +90,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
         if (painelSintonizadorUI != null) painelSintonizadorUI.SetActive(true);
         if (cameraSintonizador != null) cameraSintonizador.enabled = true;
         if (audioEstatica != null) audioEstatica.Play();
+        if (audioSource != null) audioSource.Pause();
     }
 
     private void GerarNovoAlvo()
@@ -94,7 +98,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
         freqAlvo = Random.Range(2.0f, 7.5f);
         ampAlvo = Random.Range(0.35f, 0.95f);
 
-        // Garante que não começa já resolvido
+        // Garante que nao comeca ja resolvido
         freqJogador = (freqAlvo > 4.5f) ? 2.0f : 7.0f;
         ampJogador = 0.5f;
     }
@@ -121,12 +125,12 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
 #if ENABLE_INPUT_SYSTEM
         if (Gamepad.current != null)
         {
-            // Analógico Esquerdo (X) ou D-Pad Esquerda/Direita -> Frequência
+            // Analï¿½gico Esquerdo (X) ou D-Pad Esquerda/Direita -> Frequï¿½ncia
             inputFreq += Gamepad.current.leftStick.x.ReadValue();
             if (Gamepad.current.dpad.left.isPressed) inputFreq -= 1f;
             if (Gamepad.current.dpad.right.isPressed) inputFreq += 1f;
 
-            // Analógico Direito (Y) ou D-Pad Cima/Baixo -> Amplitude
+            // Analï¿½gico Direito (Y) ou D-Pad Cima/Baixo -> Amplitude
             inputAmp += Gamepad.current.rightStick.y.ReadValue();
             if (Gamepad.current.dpad.down.isPressed) inputAmp -= 1f;
             if (Gamepad.current.dpad.up.isPressed) inputAmp += 1f;
@@ -156,7 +160,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
         freqJogador = Mathf.Clamp(freqJogador + inputFreq * 3.0f * Time.deltaTime, 1.5f, 8.0f);
         ampJogador = Mathf.Clamp(ampJogador + inputAmp * 0.75f * Time.deltaTime, 0.2f, 1.0f);
 
-        // Roda visualmente o botão amarelo do rádio
+        // Roda visualmente o botï¿½o amarelo do rï¿½dio
         if (botaoRotativo != null && Mathf.Abs(inputFreq) > 0.05f)
         {
             botaoRotativo.Rotate(Vector3.forward, -inputFreq * 180f * Time.deltaTime, Space.Self);
@@ -186,7 +190,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
             MudarCorLinha(linhaJogador, Color.yellow);
         }
 
-        // Reduz a estática conforme se aproxima da frequência certa
+        // Reduz a estï¿½tica conforme se aproxima da frequï¿½ncia certa
         if (audioEstatica != null)
         {
             float proximidade = Mathf.Clamp01(1f - (diffFreq / 5f));
@@ -239,5 +243,6 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
 
         if (playerMovement != null) playerMovement.enabled = true;
         if (playerInteraction != null) playerInteraction.emPuzzle = false;
+        if (!puzzleResolvido && audioSource != null) audioSource.UnPause();
     }
 }
