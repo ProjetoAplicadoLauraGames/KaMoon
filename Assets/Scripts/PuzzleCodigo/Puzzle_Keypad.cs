@@ -9,7 +9,7 @@ using System.Numerics;
 using UnityEngine.InputSystem;
 #endif
 
-public class Puzzle_Keypad : MonoBehaviour, IInteragivel
+public class Puzzle_Keypad : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 {
     [Header("Interface UI")]
     public GameObject painelKeypad;
@@ -43,6 +43,30 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel
 
     private CapsuleMovement playerMovement;
     private PlayerInteraction playerInteraction;
+
+    // ---- Objetivo da partida (conta para a vitoria) ----
+    public string IdObjetivo => "Keypad";
+    public bool Resolvido => puzzleResolvido;
+
+    void Awake() => ObjetivosPartida.Registar(this);
+
+    void OnDestroy() => ObjetivosPartida.Desregistar(this);
+
+    /// <summary>Fecha o modulo e avisa quem decide a vitoria.</summary>
+    private void Concluir()
+    {
+        puzzleResolvido = true;
+        ObjetivosPartida.MarcarResolvido(IdObjetivo);
+    }
+
+    public void AplicarResolvido()
+    {
+        if (puzzleResolvido) return;
+        puzzleResolvido = true;
+        if (textoDisplay != null) textoDisplay.text = "OK!";
+        // So fecha se o painel estiver aberto: nao rouba o controlo a outro puzzle.
+        if (painelKeypad != null && painelKeypad.activeSelf) FecharKeypad();
+    }
 
     // Valores correspondentes aos 12 botões da grelha 3x4
     private readonly string[] valoresGrelha = new string[]
@@ -120,9 +144,8 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel
     {
         if (NetMatch.EmPartida && NetMatch.KeypadResolvido)
         {
-            puzzleResolvido = true;
-            if (textoDisplay != null) textoDisplay.text = "OK!";
-            FecharKeypad();
+            AplicarResolvido();
+            ObjetivosPartida.MarcarResolvido(IdObjetivo);
             return;
         }
 
@@ -262,7 +285,7 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel
         if (codigoAtual == codigoCorreto)
         {
             GameTimer.RegistarAcerto();
-            puzzleResolvido = true;
+            Concluir();
             if (textoDisplay != null) textoDisplay.text = "OK!";
             Debug.Log("<color=green>Código do Keypad correto!</color>");
             Invoke(nameof(FecharKeypad), 1f);

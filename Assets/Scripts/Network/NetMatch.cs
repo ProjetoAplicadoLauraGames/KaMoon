@@ -42,6 +42,7 @@ public class NetMatch : MonoBehaviour
     public static bool KeypadResolvido { get; private set; }
     public static bool CaboResolvido { get; private set; }
     public static bool Derrota { get; private set; }
+    public static bool Vitoria { get; private set; }
 
     public static float Bateria(int jogador) => jogador == 2 ? BateriaDois : BateriaUm;
 
@@ -54,10 +55,12 @@ public class NetMatch : MonoBehaviour
     private bool keypadResolvido;
     private bool caboResolvido;
     private bool derrota;
+    private bool vitoria;
     private float proximoEnvioEstado;
     private bool estadoSujo;
     private readonly Dictionary<int, int> salaPorConexao = new Dictionary<int, int>();
     private readonly HashSet<string> objetosRemovidos = new HashSet<string>();
+    private readonly HashSet<string> objetivosFeitos = new HashSet<string>();
 
     // ---- Lado cliente ----
     private Transform avatarLocal;
@@ -70,6 +73,7 @@ public class NetMatch : MonoBehaviour
     private bool animadorPronto;
     private bool temAlvo;
     private bool derrotaAplicada;
+    private bool vitoriaAplicada;
     private LocalVoiceChat voz;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -161,8 +165,12 @@ public class NetMatch : MonoBehaviour
         keypadResolvido = false;
         caboResolvido = false;
         derrota = false;
+        vitoria = false;
         objetosRemovidos.Clear();
+        objetivosFeitos.Clear();
+        ObjetivosPartida.LimparFeitos();
         derrotaAplicada = false;
+        vitoriaAplicada = false;
         estadoSujo = true;
         proximoEnvioEstado = 0f;
         partidaAtiva = salaPorConexao.Count > 0;
@@ -175,7 +183,8 @@ public class NetMatch : MonoBehaviour
 
         float dt = Time.deltaTime;
 
-        if (!derrota && tempo > 0f)
+        // Com a estação desarmada a contagem pára: não há derrota depois da vitória.
+        if (!derrota && !vitoria && tempo > 0f)
         {
             tempo = Mathf.Max(0f, tempo - dt);
             if (tempo <= 0f)
@@ -278,12 +287,14 @@ public class NetMatch : MonoBehaviour
                 if (keypadResolvido || derrota) return;
                 // O erro so custa tempo (aplicado pelo GameTimer); nao detona.
                 if (CodigoKeypad() == msg.texto) keypadResolvido = true;
+                VerificarVitoria();
                 estadoSujo = true;
                 return;
 
             case NetAcao.Cabo:
                 if (caboResolvido || derrota) return;
                 if (msg.indice == IndiceCaboCorreto()) caboResolvido = true;
+                VerificarVitoria();
                 estadoSujo = true;
                 return;
 
@@ -304,6 +315,15 @@ public class NetMatch : MonoBehaviour
 
             case NetAcao.AjustarTempo:
                 AplicarDeltaTempo(msg.tempo);
+                return;
+
+            case NetAcao.Puzzle:
+                if (derrota || !ObjetivosPartida.Contem(msg.texto)) return;
+                if (!objetivosFeitos.Add(msg.texto)) return;
+                // O cliente avisa; guardar e replicar e o que faz a equipa ganhar.
+                ObjetivosPartida.MarcarNoServidor(msg.texto);
+                VerificarVitoria();
+                estadoSujo = true;
                 return;
         }
     }
@@ -330,6 +350,18 @@ public class NetMatch : MonoBehaviour
         estadoSujo = true;
     }
 
+    /// <summary>Todos os puzzles da cena feitos terminam a partida a favor da equipa.</summary>
+    private void VerificarVitoria()
+    {
+        if (vitoria || derrota) return;
+        if (!ObjetivosPartida.TodosResolvidos) return;
+
+        vitoria = true;
+        estadoSujo = true;
+        // O anfitriao tambem ve o ecra sem esperar pelo proximo estado replicado.
+        WinScreen.Mostrar();
+    }
+
     /// <summary>Remove o objeto na partida inteira (cabos cortados, itens apanhados).</summary>
     private void RemoverObjeto(string nome)
     {
@@ -349,7 +381,9 @@ public class NetMatch : MonoBehaviour
         lanternaDono = (byte)lanternaDono,
         keypadResolvido = keypadResolvido,
         caboResolvido = caboResolvido,
-        derrota = derrota
+        derrota = derrota,
+        vitoria = vitoria,
+        objetivosFeitos = ObjetivosPartida.ListaFeitos()
     };
 
     private int SalaDoCliente(NetworkConnectionToClient conn)
@@ -437,6 +471,14 @@ public class NetMatch : MonoBehaviour
         KeypadResolvido = msg.keypadResolvido;
         CaboResolvido = msg.caboResolvido;
         Derrota = msg.derrota;
+        Vitoria = msg.vitoria;
+        ObjetivosPartida.AplicarFeitos(msg.objetivosFeitos);
+
+        if (msg.vitoria && !vitoriaAplicada)
+        {
+            vitoriaAplicada = true;
+            WinScreen.Mostrar();
+        }
 
         if (msg.derrota && !derrotaAplicada)
         {
@@ -471,6 +513,10 @@ public class NetMatch : MonoBehaviour
 
     public static void PedirKeypad(string codigo)
         => Enviar(new AcaoJogadorMessage { acao = NetAcao.Keypad, texto = codigo ?? string.Empty });
+
+    /// <summary>Um puzzle local (sintonizador, livro...) ficou resolvido neste PC.</summary>
+    public static void PedirPuzzle(string id)
+        => Enviar(new AcaoJogadorMessage { acao = NetAcao.Puzzle, texto = id ?? string.Empty });
 
     public static void PedirCabo(int indice)
         => Enviar(new AcaoJogadorMessage { acao = NetAcao.Cabo, indice = indice });
@@ -525,7 +571,9 @@ public class NetMatch : MonoBehaviour
         KeypadResolvido = false;
         CaboResolvido = false;
         Derrota = false;
+        Vitoria = false;
         derrotaAplicada = false;
+        vitoriaAplicada = false;
     }
 
     /// <summary>
@@ -688,6 +736,7 @@ public class NetMatch : MonoBehaviour
         avatarRemoto = null;
         temAlvo = false;
         voz = null;
+        objetivosFeitos.Clear();
         ReporPartida();
     }
 
@@ -700,5 +749,7 @@ public class NetMatch : MonoBehaviour
         KeypadResolvido = false;
         CaboResolvido = false;
         Derrota = false;
+        Vitoria = false;
+        ObjetivosPartida.LimparFeitos();
     }
 }

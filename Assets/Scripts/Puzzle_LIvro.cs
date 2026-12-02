@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-public class PuzzleEstante3D : MonoBehaviour
+public class PuzzleEstante3D : MonoBehaviour, IPuzzleObjetivo
 {
     [Header("Estrutura da UI / Camara")]
     public GameObject painelEstanteUI;
@@ -37,8 +37,21 @@ public class PuzzleEstante3D : MonoBehaviour
     private Vector3[] posicoesIniciais;
     private Quaternion[] rotacoesIniciais;
 
+    // ---- Objetivo da partida (conta para a vitoria) ----
+    public string IdObjetivo => "Livro";
+    public bool Resolvido => resolvido;
+
+    public void AplicarResolvido()
+    {
+        if (resolvido) return;
+        resolvido = true;
+        if (puzzleAtivo) FecharPuzzle();
+    }
+
     void Awake()
     {
+        ObjetivosPartida.Registar(this);
+
         if (livrosPrateleiraBaixo != null && livrosPrateleiraBaixo.Length > 0)
         {
             posicoesIniciais = new Vector3[livrosPrateleiraBaixo.Length];
@@ -57,10 +70,13 @@ public class PuzzleEstante3D : MonoBehaviour
         Debug.Log(livrosPrateleiraBaixo.Length);
         indiceLivroCorreto = Random.Range(0, livrosPrateleiraBaixo.Length - 1);
 
+
         if (cursorSelecao != null) cursorSelecao.SetActive(false);
         if (cameraEstante != null) cameraEstante.enabled = false;
         if (painelEstanteUI != null) painelEstanteUI.SetActive(false);
     }
+
+    void OnDestroy() => ObjetivosPartida.Desregistar(this);
 
     void Update()
     {
@@ -170,6 +186,7 @@ public class PuzzleEstante3D : MonoBehaviour
         {
             GameTimer.RegistarAcerto();
             resolvido = true;
+            ObjetivosPartida.MarcarResolvido(IdObjetivo);
             Debug.Log("<color=green>LIVRO AZUL ACIONADO!</color>");
 
             yield return new WaitForSeconds(1.0f);
