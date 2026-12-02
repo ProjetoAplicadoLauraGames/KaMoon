@@ -22,8 +22,7 @@ public class PlayerInteraction : MonoBehaviour
         // Em rede os dois jogadores partilham o mesmo esquema de teclado (E para
         // interagir). Os prefabs nao serializam estes campos e o default era so
         // comando, por isso o E nao funcionava nas maquinas dos clientes.
-        if (GameSession.multiplayer)
-            usarTeclado = true;
+        usarTeclado = true;
     }
 
     void Update()

@@ -10,8 +10,7 @@ using UnityEngine.InputSystem;
 /// Usa a entrada predefinida do sistema em cada transmissão.
 /// P1: V. P2: RB no comando, com B como alternativa no teclado.
 ///
-/// Em split-screen o som reproduz-se no próprio PC (auto-escuta). Numa partida
-/// de rede o microfone é capturado a 16 kHz e enviado ao servidor em frames PCM
+/// Numa partida de rede o microfone é capturado a 16 kHz e enviado ao servidor em frames PCM
 /// pelo canal não fiável; o servidor reencaminha para o outro jogador, que os
 /// reproduz num AudioSource próprio. A autoridade da sala e da bateria fica no
 /// servidor (ver <see cref="NetMatch"/>).
@@ -105,8 +104,8 @@ public class LocalVoiceChat : MonoBehaviour
         }
 
         talkActionP1 = new InputAction("TalkP1", InputActionType.Button, talkBindingP1);
-        talkActionP1.performed += _ => StartTransmit(GameSession.multiplayer && GameSession.room == 2 ? 2 : 1);
-        talkActionP1.canceled += _ => StopTransmit(GameSession.multiplayer && GameSession.room == 2 ? 2 : 1);
+        talkActionP1.performed += _ => StartTransmit(GameSession.room == 2 ? 2 : 1);
+        talkActionP1.canceled += _ => StopTransmit(GameSession.room == 2 ? 2 : 1);
 
         talkActionP2 = new InputAction("TalkP2", InputActionType.Button);
         talkActionP2.AddBinding(talkBindingP2);
@@ -170,7 +169,7 @@ public class LocalVoiceChat : MonoBehaviour
 
     private bool IsTalkHeld(int player)
     {
-        return player == 1 || (GameSession.multiplayer && GameSession.room == 2)
+        return player == 1 || GameSession.room == 2
             ? talkActionP1.IsPressed() || (player == 2 && talkActionP2.IsPressed())
             : talkActionP2.IsPressed();
     }
@@ -502,7 +501,7 @@ public class LocalVoiceChat : MonoBehaviour
     public void ReceberVoz(int sala, byte[] pcm)
     {
         if (!isActiveAndEnabled || pcm == null || pcm.Length < 2) return;
-        if (GameSession.multiplayer && sala == GameSession.room) return;   // eco
+        if (sala == GameSession.room) return;   // eco
 
         EnsureRemoteOutput();
 

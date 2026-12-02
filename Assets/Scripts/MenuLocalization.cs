@@ -21,7 +21,7 @@ public enum MenuTextKey
     ReduceMotion,
     ModeTitle,
     ModeIntro,
-    ModeLocal,
+    Reserved18 = 18, // slot preservado: cenas guardam textKey como inteiro
     ModeOnline,
     LobbyTitle,
     LobbyHelp,
@@ -107,8 +107,7 @@ public static class MenuLocalization
             case MenuTextKey.MissionStart: return portugues ? "INICIAR MISSÃO" : "START MISSION";
             case MenuTextKey.ReduceMotion: return portugues ? "Reduzir movimento" : "Reduce motion";
             case MenuTextKey.ModeTitle: return portugues ? "MODO DE JOGO" : "GAME MODE";
-            case MenuTextKey.ModeIntro: return portugues ? "Escolhe como vais jogar: dois astronautas neste PC, ou multiplayer online com outro jogador na mesma rede." : "Choose how you play: two astronauts on this PC, or online multiplayer with another player on the same network.";
-            case MenuTextKey.ModeLocal: return portugues ? "Local (split-screen)" : "Local (split-screen)";
+            case MenuTextKey.ModeIntro: return portugues ? "Escolhe como vais jogar: multiplayer online com outro jogador na mesma rede." : "Choose how you play: online multiplayer with another player on the same network.";
             case MenuTextKey.ModeOnline: return portugues ? "Multiplayer coop" : "Multiplayer co-op";
             case MenuTextKey.LobbyTitle: return portugues ? "MULTIPLAYER COOP" : "MULTIPLAYER CO-OP";
             case MenuTextKey.LobbyHelp: return portugues ? "Quem cria a partida fica visível na rede; o outro entra pela lista de salas." : "Whoever creates the match becomes visible on the network; the other joins from the room list.";

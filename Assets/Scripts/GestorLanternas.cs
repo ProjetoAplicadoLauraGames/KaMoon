@@ -7,9 +7,6 @@ public class GestorLanternas : MonoBehaviour
     public Light lanternaP1; // Lanterna do Player 1 (Teclado)
     public Light lanternaP2; // Lanterna do Player 2 (teclado / comando)
 
-    [Header("Configuracao Inicial")]
-    public bool p1ComecaLigado = true;
-
     /// <summary>
     /// Regra da sala: so quem tem a propria lanterna ligada pode interagir.
     /// Em rede o dono e decidido pelo servidor (NetMatch.LanternaDono).
@@ -30,7 +27,7 @@ public class GestorLanternas : MonoBehaviour
         // Garante que apenas uma lanterna comeca ativa no arranque da cena
         if (lanternaP1 != null && lanternaP2 != null)
         {
-            bool p1Ativo = GameSession.multiplayer ? GameSession.room != 2 : p1ComecaLigado;
+            bool p1Ativo = GameSession.room != 2;
             lanternaP1.enabled = p1Ativo;
             lanternaP2.enabled = !p1Ativo;
         }
@@ -80,7 +77,7 @@ public class GestorLanternas : MonoBehaviour
         // Player 1 carrega no F (ou E) para "puxar" a lanterna para si
         if (Keyboard.current.fKey.wasPressedThisFrame)
         {
-            AtivarLanterna(GameSession.multiplayer && GameSession.room == 2 ? 2 : 1);
+            AtivarLanterna(GameSession.room == 2 ? 2 : 1);
         }
     }
 

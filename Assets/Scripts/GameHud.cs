@@ -20,9 +20,8 @@ public class GameHud : MonoBehaviour
 
         // Em rede cada ecra pertence a um jogador: mostra so a barra dele,
         // ao mesmo modo que a Hotbar esconde a barra alheia.
-        if (GameSession.multiplayer)
-            EsconderPainel(GameSession.room == 1 ? cargaP2 : cargaP1,
-                           GameSession.room == 1 ? "HudP2" : "HudP1");
+        EsconderPainel(GameSession.room == 1 ? cargaP2 : cargaP1,
+                       GameSession.room == 1 ? "HudP2" : "HudP1");
     }
 
     /// <summary>Sobe da barra ate ao painel HudP1/HudP2 e desativa-o (inclui o fundo).</summary>
