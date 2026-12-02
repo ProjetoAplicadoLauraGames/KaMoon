@@ -107,13 +107,13 @@ public static class ModeMenuBuilder
         salasRt.SetParent(lobbyPanel.transform, false);
         salasRt.anchorMin = salasRt.anchorMax = salasRt.pivot = new Vector2(0.5f, 0.5f);
         salasRt.anchoredPosition = new Vector2(0f, 140f);
-        salasRt.sizeDelta = new Vector2(620f, 160f);
+        salasRt.sizeDelta = new Vector2(620f, 190f);
         Undo.RegisterCreatedObjectUndo(salasGrupo, "Create RoomsList");
 
         var lobbyCriar = CriarBotao(lobbyPanel.transform, "Create", MenuTextKey.LobbyCreate,
-            new Vector2(-150f, 240f), font);
+            new Vector2(-170f, 240f), font);
         var lobbyEntrar = CriarBotao(lobbyPanel.transform, "Join", MenuTextKey.LobbyJoin,
-            new Vector2(150f, 240f), font);
+            new Vector2(170f, 240f), font);
 
         var netStatus = CriarTexto(lobbyPanel.transform, "NetStatus", string.Empty,
             new Vector2(0f, 92f), new Vector2(860f, 40f), 19, FontStyles.Normal, MutedColor, font);

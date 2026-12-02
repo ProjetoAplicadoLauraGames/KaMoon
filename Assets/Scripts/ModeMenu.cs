@@ -367,8 +367,8 @@ public class ModeMenu : MonoBehaviour
     private void EsconderCamposManuais()
     {
         // Criar e Entrar ficam lado a lado no lugar dos antigos campos de nome/IP.
-        Posicionar(createButton, new Vector2(-150f, 240f));
-        Posicionar(joinButton, new Vector2(150f, 240f));
+        Posicionar(createButton, new Vector2(-170f, 240f));
+        Posicionar(joinButton, new Vector2(170f, 240f));
 
         if (nameField != null) nameField.gameObject.SetActive(false);
         if (ipField != null) ipField.gameObject.SetActive(false);
@@ -514,7 +514,8 @@ public class ModeMenu : MonoBehaviour
         string nome = string.IsNullOrWhiteSpace(anfitrao)
             ? MenuLocalization.GetText(MenuTextKey.LobbyHost)
             : anfitrao;
-        texto.text = MenuLocalization.GetText(MenuTextKey.LobbyJoinRoom) + "  ·  " + nome;
+        texto.text = MenuLocalization.GetText(MenuTextKey.LobbyHost) + ": " + nome +
+                     "  —  " + MenuLocalization.GetText(MenuTextKey.LobbyJoinRoom);
 
         string endereco = uri.ToString();
         botao.onClick.AddListener(() => EntrarEm(endereco));
