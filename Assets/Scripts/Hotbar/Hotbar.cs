@@ -4,15 +4,14 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Hotbar por jogador (task #21). Não precisa de setup na cena:
-/// constrói a sua barra (UGUI) em runtime, metade esquerda (P1)
-/// ou direita (P2) para funcionar em splitscreen.
+/// constrói a sua barra (UGUI) em runtime.
 /// P1: teclas 1-4 escolhem slot, G usa. P2: d-pad esq/dir muda,
 /// R3 usa. Slot 0 é a lanterna por defeito.
 /// </summary>
 public class Hotbar : MonoBehaviour
 {
     [Header("Jogador")]
-    [Tooltip("1 = metade esquerda (teclado). 2 = metade direita (comando).")]
+    [Tooltip("1 = jogador da sala 1. 2 = jogador da sala 2.")]
     [SerializeField] private int playerNumber = 1;
     [SerializeField] private int slotCount = 4;
     [Tooltip("Itens por slot. Null = vazio. O índice 0 deve ser a lanterna.")]
@@ -68,7 +67,7 @@ public class Hotbar : MonoBehaviour
     private void Awake()
     {
         // Em multiplayer so existe um jogador nesta sessao: esconde e desativa a hotbar alheia.
-        ativa = !GameSession.multiplayer || playerNumber == GameSession.room;
+        ativa = playerNumber == GameSession.room;
         if (!ativa)
         {
             useKeyboard = false;
@@ -77,7 +76,7 @@ public class Hotbar : MonoBehaviour
             return;
         }
 
-        if (GameSession.multiplayer) useKeyboard = true;
+        useKeyboard = true;
         if (hotbarCanvas != null && !hotbarCanvas.gameObject.activeSelf) hotbarCanvas.gameObject.SetActive(true);
         if (useKeyP1 == Key.F) useKeyP1 = Key.G;
         NormalizeItems();
@@ -121,12 +120,6 @@ public class Hotbar : MonoBehaviour
     {
         float minX = 0f;
         float maxX = 1f;
-        if (!GameSession.multiplayer)
-        {
-            if (playerNumber == 1) maxX = 0.5f;
-            else minX = 0.5f;
-        }
-
         bar.anchorMin = new Vector2(minX, 0f);
         bar.anchorMax = new Vector2(maxX, 0f);
         crosshair.anchorMin = new Vector2(minX, 0f);
