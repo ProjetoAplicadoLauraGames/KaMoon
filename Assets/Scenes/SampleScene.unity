@@ -1385,6 +1385,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 200059708}
   m_CullTransparentMesh: 1
+--- !u!114 &205869162 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7615023184736397217, guid: 10020468605d6c843bfeb202689fb8cb, type: 3}
+  m_PrefabInstance: {fileID: 101817699}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &208131850
 GameObject:
   m_ObjectHideFlags: 0
@@ -8063,7 +8074,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1426693875
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10604,6 +10615,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 303886131}
     - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: botaoSair
+      value: 
+      objectReference: {fileID: 205869162}
+    - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
       propertyPath: jogadorP2
       value: 
       objectReference: {fileID: 265295952}
@@ -10611,6 +10626,14 @@ PrefabInstance:
       propertyPath: painelPuzzle
       value: 
       objectReference: {fileID: 1470414864}
+    - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: indiceCaboCorreto
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: distanciaInteracao
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
       propertyPath: 'cabos.Array.data[0]'
       value: 
@@ -10693,7 +10716,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8996941631329219247, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3000439587276713511, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}

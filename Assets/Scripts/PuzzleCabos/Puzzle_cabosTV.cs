@@ -1,10 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
-public class PuzzleCabosTV : MonoBehaviour
+public class PuzzleCabosTV : MonoBehaviour, IInteragivel
 {
     [Header("Painel UI")]
     public GameObject painelPuzzle;
@@ -14,17 +11,16 @@ public class PuzzleCabosTV : MonoBehaviour
     public Button[] cabos;
 
     [Header("Regras")]
-    [Tooltip("Indice do cabo certo (0=1� cabo, 1=2� cabo, etc.)")]
+    [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
     public int indiceCaboCorreto = 1; // Ex: segundo cabo (Azul)
 
-    [Header("Interacao")]
-    public float distanciaInteracao = 4f;
-    public Transform jogadorP2;
-
     private bool moduloResolvido = false;
+    private PlayerInteraction[] interacoesJogadores;
 
     void Start()
     {
+        interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
+
         if (painelPuzzle != null)
             painelPuzzle.SetActive(false);
 
@@ -42,22 +38,12 @@ public class PuzzleCabosTV : MonoBehaviour
     void Update()
     {
         if (NetMatch.EmPartida) AplicarEstadoRede();
+    }
 
-        if (moduloResolvido || jogadorP2 == null) return;
-        if (!GestorLanternas.LanternaLigada(NetMatch.EmPartida ? GameSession.room : 2)) return;
-
-        float dist = Vector3.Distance(transform.position, jogadorP2.position);
-
-        bool apertouInteragir = false;
-#if ENABLE_INPUT_SYSTEM
-        if (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame) apertouInteragir = true;
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) apertouInteragir = true;
-#endif
-
-        if (dist <= distanciaInteracao && apertouInteragir && !painelPuzzle.activeSelf)
-        {
-            AbrirPuzzle();
-        }
+    public void Interagir()
+    {
+        if (moduloResolvido || painelPuzzle == null || painelPuzzle.activeSelf) return;
+        AbrirPuzzle();
     }
 
     private void AplicarEstadoRede()
@@ -75,6 +61,7 @@ public class PuzzleCabosTV : MonoBehaviour
 
     public void AbrirPuzzle()
     {
+        DefinirEmPuzzle(true);
         PauseMenu.NotificarModal(true);
         painelPuzzle.SetActive(true);
     }
@@ -82,8 +69,18 @@ public class PuzzleCabosTV : MonoBehaviour
     public void FecharPuzzle()
     {
         if (painelPuzzle == null || !painelPuzzle.activeSelf) return;
+        DefinirEmPuzzle(false);
         PauseMenu.NotificarModal(false);
         painelPuzzle.SetActive(false);
+    }
+
+    private void DefinirEmPuzzle(bool estado)
+    {
+        if (interacoesJogadores == null) return;
+        foreach (PlayerInteraction pi in interacoesJogadores)
+        {
+            if (pi != null) pi.emPuzzle = estado;
+        }
     }
 
     public void CortarCabo(int index)
