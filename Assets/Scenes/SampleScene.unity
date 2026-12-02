@@ -5633,7 +5633,6 @@ MonoBehaviour:
   - {fileID: 85844136}
   - {fileID: 0}
   cameraP1: {fileID: 0}
-  cameraP2: {fileID: 0}
 --- !u!114 &951475284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7674,7 +7673,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 25473812}
   cameraP1: {fileID: 0}
-  cameraP2: {fileID: 0}
 --- !u!65 &1367294980
 BoxCollider:
   m_ObjectHideFlags: 0

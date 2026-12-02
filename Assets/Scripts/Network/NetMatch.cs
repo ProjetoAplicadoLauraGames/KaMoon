@@ -13,8 +13,7 @@ using UnityEngine.SceneManagement;
 /// - os clientes enviam pose (20 Hz) e pedidos de ação;
 /// - o servidor devolve o estado autoritativo (10 Hz) e reencaminha as poses.
 ///
-/// O modo local (split-screen) não passa por aqui: todos os sistemas de gameplay
-/// mantêm o comportamento original quando NetMatch.EmPartida é falso.
+/// Fora de partida (no lobby) os sistemas de gameplay não correm.
 /// </summary>
 [DisallowMultipleComponent]
 public class NetMatch : MonoBehaviour
@@ -32,7 +31,7 @@ public class NetMatch : MonoBehaviour
 
     /// <summary>Verdadeiro apenas numa partida em rede com a cena de jogo ativa.</summary>
     public static bool EmPartida =>
-        Instance != null && Ligado && GameSession.multiplayer &&
+        Instance != null && Ligado &&
         SceneManager.GetActiveScene().name == LobbyPlayer.CenaPartida;
 
     // ---- Estado replicado (lido pelos sistemas de gameplay) ----

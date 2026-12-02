@@ -85,15 +85,6 @@ public class ModeMenu : MonoBehaviour
         AtualizarSalas();
     }
 
-    public void Local()
-    {
-        ReporLobby();
-        GameSession.multiplayer = false;
-        GameSession.room = 0;
-        modePanel.SetActive(false);
-        if (mainMenu != null) mainMenu.OpenBriefing();
-    }
-
     public void AbrirLobby()
     {
         modePanel.SetActive(false);
@@ -114,7 +105,6 @@ public class ModeMenu : MonoBehaviour
         GuardarNome();
         // O IP não é pedido ao anfitrião: quem cria a sala não escreve o próprio endereço.
         // A partida le GameSession em Awake: tem de estar posto antes de a cena carregar.
-        GameSession.multiplayer = true;
         GameSession.room = LobbySession.Sala;
         NetworkManager.singleton.StartHost();
         LobbyDiscovery.Anunciar();
@@ -151,7 +141,6 @@ public class ModeMenu : MonoBehaviour
 
         GuardarNome();
         // A partida le GameSession em Awake: tem de estar posto antes de a cena carregar.
-        GameSession.multiplayer = true;
         GameSession.room = LobbySession.Sala;
         NetworkManager.singleton.StartClient(new Uri(endereco));
         LobbyDiscovery.Parar();
@@ -201,7 +190,6 @@ public class ModeMenu : MonoBehaviour
     private void EscolherSala(int sala)
     {
         LobbySession.Sala = sala;
-        GameSession.multiplayer = true;
         GameSession.room = sala;
         EnviarEscolhas();
         AtualizarLobby();
@@ -230,9 +218,7 @@ public class ModeMenu : MonoBehaviour
 
         AtualizarLobby();
 
-        // Sair do lobby devolve o jogo ao modo local (split-screen) ate nova escolha online.
-        GameSession.multiplayer = false;
-        GameSession.room = 0;
+        GameSession.room = 0; // sem sala escolhida até nova escolha online
     }
 
     private bool TemNetworkManager()

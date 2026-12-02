@@ -46,4 +46,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GestorLanternas
   lanternaP1: {fileID: 0}
   lanternaP2: {fileID: 0}
-  p1ComecaLigado: 1

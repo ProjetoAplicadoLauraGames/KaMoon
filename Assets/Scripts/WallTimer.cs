@@ -10,9 +10,8 @@ public class WallTimer : MonoBehaviour
 {
     public TMP_Text[] displays;
 
-    [Header("Camaras (opcional - detetadas pelo nome se vazias)")]
+    [Header("Camara (opcional - detetada pelo nome se vazia)")]
     [SerializeField] private Camera cameraP1;
-    [SerializeField] private Camera cameraP2;
 
     private Color[] coresNormais;
     private Vector3[] escalasNormais;
@@ -31,7 +30,6 @@ public class WallTimer : MonoBehaviour
         }
 
         if (cameraP1 == null) cameraP1 = CamaraDe("Player", "Main Camera");
-        if (cameraP2 == null) cameraP2 = CamaraDe("Player2", "CameraP2");
     }
 
     private static Camera CamaraDe(params string[] nomes)
@@ -75,10 +73,9 @@ public class WallTimer : MonoBehaviour
     {
         if (displays == null) return;
 
-        // Em rede so existe uma camara local; usa-a para ambas as caras.
-        Camera segunda = cameraP2 != null ? cameraP2 : cameraP1;
+        // Uma camara local para ambas as caras do relogio.
         if (displays.Length > 0) VirarPara(displays[0], cameraP1);
-        if (displays.Length > 1) VirarPara(displays[1], segunda);
+        if (displays.Length > 1) VirarPara(displays[1], cameraP1);
     }
 
     private static void VirarPara(TMP_Text texto, Camera camara)

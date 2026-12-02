@@ -152,7 +152,7 @@ public class Battery : MonoBehaviour
         if (!showChargeBar) return;
 
         // Em multiplayer so o dono do ecra desenha a sua barra; o HUD do outro pertence ao outro cliente.
-        if (GameSession.multiplayer && playerNumber != GameSession.room) return;
+        if (playerNumber != GameSession.room) return;
 
         float w = 180f, h = 18f;
         float x = playerNumber == 1 ? 10f : Screen.width - w - 10f;

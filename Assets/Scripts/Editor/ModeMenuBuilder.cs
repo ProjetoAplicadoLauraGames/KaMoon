@@ -80,15 +80,12 @@ public static class ModeMenuBuilder
         CriarLabel(modePanel.transform, "Intro", MenuTextKey.ModeIntro,
             new Vector2(0f, 150f), new Vector2(820f, 100f), 22, FontStyles.Normal, MutedColor, font);
 
-        var modeLocal = CriarBotao(modePanel.transform, "Local", MenuTextKey.ModeLocal,
-            new Vector2(-160f, 10f), font);
         var modeOnline = CriarBotao(modePanel.transform, "Multiplayer", MenuTextKey.ModeOnline,
-            new Vector2(160f, 10f), font);
+            new Vector2(0f, 10f), font);
         var modeVoltar = CriarBotao(modePanel.transform, "Back", MenuTextKey.Back,
             new Vector2(0f, -220f), font);
         DefinirCamadaUI(modePanel);
 
-        UnityEventTools.AddVoidPersistentListener(modeLocal.onClick, mode.Local);
         UnityEventTools.AddVoidPersistentListener(modeOnline.onClick, mode.AbrirLobby);
         UnityEventTools.AddVoidPersistentListener(modeVoltar.onClick, mode.Voltar);
         var modeCancel = Undo.AddComponent<MenuCancel>(modePanel);
@@ -171,12 +168,12 @@ public static class ModeMenuBuilder
         mode.roomNormalColor = TextColor;
         mode.roomSelectedColor = AccentColor;
         mode.mainMenu = mainMenu;
-        mode.modeFirstButton = modeLocal;
+        mode.modeFirstButton = modeOnline;
         EditorUtility.SetDirty(mode);
 
         Undo.RecordObject(mainMenu, "Link mode panel");
         mainMenu.modePanel = modePanel;
-        mainMenu.modeFirstButton = modeLocal;
+        mainMenu.modeFirstButton = modeOnline;
         EditorUtility.SetDirty(mainMenu);
 
         modePanel.SetActive(false);

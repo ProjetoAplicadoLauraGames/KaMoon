@@ -116,7 +116,7 @@ public class PauseMenu : MonoBehaviour
         painelSettings?.SetActive(false);
 
         // Num cliente o servidor continua a correr: only o host e o jogo local congelam.
-        if (!GameSession.multiplayer || NetworkServer.active)
+        if (NetworkServer.active)
             Time.timeScale = 0f;
 
         DesativarEntradas();
@@ -166,7 +166,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (!EmPausa) return;
 
-        ModeMenu.AbrirLobbyAoIniciar = GameSession.multiplayer;
+        ModeMenu.AbrirLobbyAoIniciar = true;
         Time.timeScale = 1f;
         RestaurarEntradas();
         painelSettings?.SetActive(false);

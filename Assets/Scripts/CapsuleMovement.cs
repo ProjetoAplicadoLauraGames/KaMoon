@@ -65,11 +65,11 @@ public class CapsuleMovement : MonoBehaviour
 
     private void Awake()
     {
-        if (GameSession.multiplayer && GameSession.room == 2)
+        if (GameSession.room == 2)
         {
             // Em rede o P2 tem o mesmo controlo do P1 (WASD + rato) na sua maquina.
-            // O Player2.prefab traz useGamepad = true para o splitscreen local;
-            // aqui ele faria o stick roubar prioridade ao teclado.
+            // O Player2.prefab traz useGamepad = true; aqui o stick roubaria
+            // prioridade ao teclado.
             useGamepad = false;
             useArrowKeys = false;
             mouseLook = true;
@@ -106,7 +106,7 @@ public class CapsuleMovement : MonoBehaviour
 
     public void AplicarCursor()
     {
-        if ((!useGamepad || (GameSession.multiplayer && GameSession.room == 2)) && mouseLook && lockCursor)
+        if ((!useGamepad || GameSession.room == 2) && mouseLook && lockCursor)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
