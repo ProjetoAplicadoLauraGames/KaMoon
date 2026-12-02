@@ -509,6 +509,9 @@ public class NetMatch : MonoBehaviour
         if (avatarLocal == null || avatarRemoto == null)
             Debug.LogWarning($"[Rede] avatares em falta (sala {sala}): local={(avatarLocal != null)} remoto={(avatarRemoto != null)}");
 
+        ConfigurarAvatares(avatarLocal != null ? avatarLocal.gameObject : null,
+                           avatarRemoto != null ? avatarRemoto.gameObject : null);
+
         AplicarLuzes(lanternaDono);
         temAlvo = false;
         proximaPose = 0f;
@@ -523,6 +526,48 @@ public class NetMatch : MonoBehaviour
         CaboResolvido = false;
         Derrota = false;
         derrotaAplicada = false;
+    }
+
+    /// <summary>
+    /// Em rede so a camara e o audio do jogador local ficam ativos. O avatar remoto
+    /// continua visivel, mas e movido apenas pela pose replicada.
+    /// </summary>
+    private static void ConfigurarAvatares(GameObject local, GameObject remoto)
+    {
+        Camera camLocal = null;
+        if (local != null)
+        {
+            camLocal = local.GetComponentInChildren<Camera>(true);
+            if (camLocal != null)
+            {
+                camLocal.enabled = true;
+                camLocal.rect = new Rect(0f, 0f, 1f, 1f);
+            }
+        }
+
+        if (remoto != null)
+        {
+            Rigidbody corpo = remoto.GetComponent<Rigidbody>();
+            if (corpo != null) corpo.isKinematic = true;
+
+            foreach (Camera camara in remoto.GetComponentsInChildren<Camera>(true))
+                camara.enabled = false;
+            foreach (AudioListener ouvido in remoto.GetComponentsInChildren<AudioListener>(true))
+                ouvido.enabled = false;
+            foreach (CapsuleMovement movimento in remoto.GetComponentsInChildren<CapsuleMovement>(true))
+                movimento.enabled = false;
+            foreach (PlayerInteraction interacao in remoto.GetComponentsInChildren<PlayerInteraction>(true))
+                interacao.enabled = false;
+        }
+
+        AudioListener manter = camLocal != null ? camLocal.GetComponent<AudioListener>() : null;
+        if (manter == null && local != null)
+            manter = local.GetComponentInChildren<AudioListener>(true);
+        if (manter == null && camLocal != null)
+            manter = camLocal.gameObject.AddComponent<AudioListener>();
+
+        foreach (AudioListener ouvido in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            if (ouvido != manter) ouvido.enabled = false;
     }
 
     /// <summary>So anima o avatar remoto se o Animator tiver o parametro float "Speed".</summary>

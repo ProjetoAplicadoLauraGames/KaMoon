@@ -115,7 +115,7 @@ public class PauseMenu : MonoBehaviour
         painelPausa?.SetActive(true);
         painelSettings?.SetActive(false);
 
-        // Num cliente o servidor continua a correr: only o host e o jogo local congelam.
+        // Num cliente o servidor continua a correr: so o host congela.
         if (NetworkServer.active)
             Time.timeScale = 0f;
 

@@ -2,9 +2,9 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Relogio de parede no vidro divisor: duas caras, uma por jogador.
-/// Cada cara e orientada para a camara do seu jogador em LateUpdate, para o
-/// texto nunca aparecer ao contrario. No ultimo minuto faz um pulso suave a vermelho.
+/// Relogio de parede no vidro divisor: duas caras orientadas para a camara
+/// local em LateUpdate, para o texto nunca aparecer ao contrario.
+/// No ultimo minuto faz um pulso suave a vermelho.
 /// </summary>
 public class WallTimer : MonoBehaviour
 {
@@ -12,6 +12,8 @@ public class WallTimer : MonoBehaviour
 
     [Header("Camara (opcional - detetada pelo nome se vazia)")]
     [SerializeField] private Camera cameraP1;
+
+    private Camera cameraLocal;
 
     private Color[] coresNormais;
     private Vector3[] escalasNormais;
@@ -30,6 +32,7 @@ public class WallTimer : MonoBehaviour
         }
 
         if (cameraP1 == null) cameraP1 = CamaraDe("Player", "Main Camera");
+        cameraLocal = GameSession.room == 2 ? CamaraDe("Player2", "CameraP2") : cameraP1;
     }
 
     private static Camera CamaraDe(params string[] nomes)
@@ -73,9 +76,9 @@ public class WallTimer : MonoBehaviour
     {
         if (displays == null) return;
 
-        // Uma camara local para ambas as caras do relogio.
-        if (displays.Length > 0) VirarPara(displays[0], cameraP1);
-        if (displays.Length > 1) VirarPara(displays[1], cameraP1);
+        // Ambas as caras viradas para a camara do jogador desta maquina.
+        if (displays.Length > 0) VirarPara(displays[0], cameraLocal);
+        if (displays.Length > 1) VirarPara(displays[1], cameraLocal);
     }
 
     private static void VirarPara(TMP_Text texto, Camera camara)

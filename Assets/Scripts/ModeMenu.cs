@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Escolha de modo (local/multiplayer) e lobby em rede sobre Mirror.</summary>
+/// <summary>Lobby de multiplayer em rede sobre Mirror.</summary>
 public class ModeMenu : MonoBehaviour
 {
     [Header("Paineis")]

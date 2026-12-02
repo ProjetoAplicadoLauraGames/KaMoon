@@ -21,6 +21,7 @@ public enum MenuTextKey
     ReduceMotion,
     ModeTitle,
     ModeIntro,
+    Reserved18 = 18, // slot preservado: cenas guardam textKey como inteiro
     ModeOnline,
     LobbyTitle,
     LobbyHelp,
