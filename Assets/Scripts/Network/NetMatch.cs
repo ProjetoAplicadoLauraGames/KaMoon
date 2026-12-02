@@ -609,6 +609,9 @@ public class NetMatch : MonoBehaviour
             Destroy(evento.gameObject);
         }
 
+        // O que fica tem de estar ativo: um EventSystem desligado deixa a UI sem cliques.
+        if (principal != null) principal.gameObject.SetActive(true);
+
         NetworkManager[] managers = FindObjectsByType<NetworkManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (NetworkManager manager in managers)
             if (manager != null && manager != NetworkManager.singleton)

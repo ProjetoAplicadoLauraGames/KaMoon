@@ -34,9 +34,15 @@ public class PauseMenu : MonoBehaviour
     public Slider sliderVolume;
     public TMP_Text textoVolume;
     public Toggle toggleSilenciar;
+    public Toggle toggleEcraInteiro;
+    [Header("Idioma (um botão por idioma)")]
+    public List<Button> botoesIdioma = new List<Button>();
+    public List<GameObject> marcasIdioma = new List<GameObject>();
 
     private readonly List<Behaviour> entradasDesativadas = new List<Behaviour>();
     private GameObject focoAnterior;
+    // Evita que preencher os controlos dispare os seus eventos como se fosse o jogador.
+    private bool aCarregar;
 
     private const float SensibilidadeRatoDefault = 0.8f;
     private const float SensibilidadeComandoDefault = 2.2f;
@@ -57,6 +63,9 @@ public class PauseMenu : MonoBehaviour
 
     private void Awake()
     {
+        // Reconstrói o painel sempre: a cena pode ter sido guardada com o desenho antigo.
+        PauseMenuLayout.Construir(this, transform);
+
         if (botaoRetomar != null) botaoRetomar.onClick.AddListener(Retomar);
         if (botaoSettings != null) botaoSettings.onClick.AddListener(AbrirSettings);
         if (botaoSair != null) botaoSair.onClick.AddListener(Sair);
@@ -64,6 +73,13 @@ public class PauseMenu : MonoBehaviour
         if (sliderSensibilidade != null) sliderSensibilidade.onValueChanged.AddListener(AplicarSensibilidade);
         if (sliderVolume != null) sliderVolume.onValueChanged.AddListener(AplicarVolume);
         if (toggleSilenciar != null) toggleSilenciar.onValueChanged.AddListener(OnSilenciarChanged);
+        if (toggleEcraInteiro != null) toggleEcraInteiro.onValueChanged.AddListener(OnEcraInteiroChanged);
+        for (int i = 0; i < botoesIdioma.Count; i++)
+        {
+            if (botoesIdioma[i] == null) continue;
+            int indice = i;
+            botoesIdioma[i].onClick.AddListener(() => EscolherIdioma(indice));
+        }
     }
 
     private void OnDestroy()
@@ -75,6 +91,7 @@ public class PauseMenu : MonoBehaviour
         if (sliderSensibilidade != null) sliderSensibilidade.onValueChanged.RemoveListener(AplicarSensibilidade);
         if (sliderVolume != null) sliderVolume.onValueChanged.RemoveListener(AplicarVolume);
         if (toggleSilenciar != null) toggleSilenciar.onValueChanged.RemoveListener(OnSilenciarChanged);
+        if (toggleEcraInteiro != null) toggleEcraInteiro.onValueChanged.RemoveListener(OnEcraInteiroChanged);
     }
 
     private void Update()
@@ -108,6 +125,10 @@ public class PauseMenu : MonoBehaviour
     public void AbrirPausa()
     {
         if (EmPausa) return;
+
+        // Sem EventSystem ativo nenhum botao do painel recebe cliques (o ESC continua
+        // a funcionar porque e lido diretamente do teclado).
+        GarantirEventSystem();
 
         EmPausa = true;
         focoAnterior = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
@@ -180,6 +201,9 @@ public class PauseMenu : MonoBehaviour
 
     private void CarregarDefinicoes()
     {
+        aCarregar = true;
+        AtualizarMarcasIdioma();
+
         float sensibilidade = Mathf.Clamp(PlayerPrefs.GetFloat("MouseSensitivity", SensibilidadeRatoDefault), 0.1f, 2f);
         if (sliderSensibilidade != null)
             sliderSensibilidade.SetValueWithoutNotify(sensibilidade);
@@ -193,11 +217,17 @@ public class PauseMenu : MonoBehaviour
             textoVolume.text = Mathf.RoundToInt(volume * 100f) + "%";
         if (toggleSilenciar != null)
             toggleSilenciar.SetIsOnWithoutNotify(OptionsMenu.SomSilenciado);
+
+        if (toggleEcraInteiro != null)
+            toggleEcraInteiro.SetIsOnWithoutNotify(OptionsMenu.EcraInteiroAtivo);
+
+        aCarregar = false;
     }
 
     public void AplicarSensibilidade(float valor)
     {
         valor = Mathf.Clamp(valor, 0.1f, 2f);
+        if (aCarregar) return;
         // Mantém a proporção entre os defaults de rato e comando do CapsuleMovement.
         float comando = valor * (SensibilidadeComandoDefault / SensibilidadeRatoDefault);
         PlayerPrefs.SetFloat("MouseSensitivity", valor);
@@ -216,6 +246,7 @@ public class PauseMenu : MonoBehaviour
 
     public void AplicarVolume(float valor)
     {
+        if (aCarregar) return;
         OptionsMenu.AplicarSom(valor, toggleSilenciar != null && toggleSilenciar.isOn);
         if (textoVolume != null)
             textoVolume.text = Mathf.RoundToInt(Mathf.Clamp01(valor) * 100f) + "%";
@@ -224,6 +255,29 @@ public class PauseMenu : MonoBehaviour
     private void OnSilenciarChanged(bool silenciado)
     {
         OptionsMenu.AplicarSom(OptionsMenu.VolumeAtual, silenciado);
+    }
+
+    private void EscolherIdioma(int indice)
+    {
+        if (aCarregar) return;
+        MenuLocalization.SetLanguage(indice);
+        AtualizarMarcasIdioma();
+    }
+
+    private void AtualizarMarcasIdioma()
+    {
+        int atual = MenuLocalization.CurrentLanguage;
+        for (int i = 0; i < marcasIdioma.Count; i++)
+        {
+            if (marcasIdioma[i] != null)
+                marcasIdioma[i].SetActive(i == atual);
+        }
+    }
+
+    private void OnEcraInteiroChanged(bool ativo)
+    {
+        if (aCarregar) return;
+        OptionsMenu.AplicarEcraInteiro(ativo);
     }
 
     private void DesativarEntradas()
@@ -261,6 +315,41 @@ public class PauseMenu : MonoBehaviour
                 componente.enabled = true;
         }
         entradasDesativadas.Clear();
+    }
+
+    /// <summary>Garante um EventSystem ativo: sem ele os cliques nao chegam ao painel.</summary>
+    private static void GarantirEventSystem()
+    {
+        EventSystem atual = EventSystem.current;
+        if (atual != null && atual.isActiveAndEnabled) return;
+
+        // Dois EventSystems ativos quebram a UI: fica so um.
+        EventSystem escolhido = null;
+        foreach (EventSystem evento in FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (evento == null) continue;
+            if (escolhido == null) { escolhido = evento; continue; }
+            Destroy(evento.gameObject);
+        }
+
+        if (escolhido == null)
+        {
+            CriarEventSystem();
+            return;
+        }
+
+        escolhido.enabled = true;
+        escolhido.gameObject.SetActive(true);
+    }
+
+    private static void CriarEventSystem()
+    {
+        var go = new GameObject("EventSystem", typeof(EventSystem));
+#if ENABLE_INPUT_SYSTEM
+        go.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+#else
+        go.AddComponent<StandaloneInputModule>();
+#endif
     }
 
     private static void Focar(Button botao)
