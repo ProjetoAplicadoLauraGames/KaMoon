@@ -163,6 +163,14 @@ public class OptionsMenu : MonoBehaviour
 
     public static float VolumeAtual => VolumeGuardado();
     public static bool SomSilenciado => PlayerPrefs.GetInt(KeyMuted, 0) == 1;
+    public static bool EcraInteiroAtivo => EcraInteiro();
+
+    public static void AplicarEcraInteiro(bool ativo)
+    {
+        PlayerPrefs.SetInt(KeyFullscreen, ativo ? 1 : 0);
+        PlayerPrefs.Save();
+        Screen.fullScreen = ativo;
+    }
 
     public static void AplicarSom(float volume, bool muted)
     {

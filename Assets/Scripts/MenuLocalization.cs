@@ -55,7 +55,11 @@ public enum MenuTextKey
     PauseControls,
     PauseSensitivity,
     PauseControlsList,
-    PauseSound
+    PauseSound,
+    // Novas chaves entram no fim: o textKey e guardado como inteiro nas cenas.
+    PauseGame,
+    PauseScreen,
+    PauseHint
 }
 
 public static class MenuLocalization
@@ -136,7 +140,7 @@ public static class MenuLocalization
             case MenuTextKey.LobbyHostAdvertised: return portugues ? "A tua sala está visível para os outros jogadores na rede." : "Your room is visible to other players on the network.";
             case MenuTextKey.LobbyPeerLeft: return portugues ? "A partida terminou: um dos jogadores saiu." : "The match ended: one of the players left.";
             case MenuTextKey.PauseTitle: return portugues ? "PAUSA" : "PAUSE";
-            case MenuTextKey.PauseResume: return portugues ? "RESUMO" : "RESUME";
+            case MenuTextKey.PauseResume: return portugues ? "RETOMAR" : "RESUME";
             case MenuTextKey.PauseSettings: return portugues ? "DEFINIÇÕES" : "SETTINGS";
             case MenuTextKey.PauseControls: return portugues ? "CONTROLOS" : "CONTROLS";
             case MenuTextKey.PauseSensitivity: return portugues ? "SENSIBILIDADE" : "SENSITIVITY";
@@ -144,6 +148,9 @@ public static class MenuLocalization
                 ? "Mover · W A S D / setas · left stick\nOlhar · rato / right stick\nInteragir · E / A\nLanterna · F / Y\nRádio (manter) · V / LT\nInventário · 1–4 · G / R3\nCancelar · ESC / B"
                 : "Move · W A S D / arrows · left stick\nLook · mouse / right stick\nInteract · E / A\nFlashlight · F / Y\nRadio (hold) · V / LT\nInventory · 1–4 · G / R3\nCancel · ESC / B";
             case MenuTextKey.PauseSound: return portugues ? "SOM" : "SOUND";
+            case MenuTextKey.PauseGame: return portugues ? "JOGO" : "GAME";
+            case MenuTextKey.PauseScreen: return portugues ? "ECRÃ" : "DISPLAY";
+            case MenuTextKey.PauseHint: return portugues ? "ESC · VOLTAR AO JOGO" : "ESC · BACK TO GAME";
             default: return key.ToString();
         }
     }
