@@ -112,8 +112,8 @@ public static class MenuLocalization
             case MenuTextKey.LobbyTitle: return portugues ? "MULTIPLAYER COOP" : "MULTIPLAYER CO-OP";
             case MenuTextKey.LobbyHelp: return portugues ? "Quem cria a partida fica visível na rede; o outro entra pela lista de salas." : "Whoever creates the match becomes visible on the network; the other joins from the room list.";
             case MenuTextKey.LobbyCreated: return portugues ? "SALA LOCAL · 1 JOGADOR (TU)" : "LOCAL ROOM · 1 PLAYER (YOU)";
-            case MenuTextKey.LobbyCreate: return portugues ? "Criar partida" : "Create match";
-            case MenuTextKey.LobbyJoin: return portugues ? "Entrar" : "Join";
+            case MenuTextKey.LobbyCreate: return portugues ? "Criar partida (anfitrião)" : "Create match (host)";
+            case MenuTextKey.LobbyJoin: return portugues ? "Entrar numa sala" : "Join a room";
             case MenuTextKey.LobbyStart: return portugues ? "Iniciar missão" : "Start mission";
             case MenuTextKey.LobbyRoomTitle: return portugues ? "ESCOLHE A TUA SALA" : "CHOOSE YOUR ROOM";
             case MenuTextKey.LobbyRoomOne: return portugues ? "Sala 1 · Pistas" : "Room 1 · Clues";

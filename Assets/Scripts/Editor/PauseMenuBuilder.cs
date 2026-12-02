@@ -47,10 +47,11 @@ public static class PauseMenuBuilder
         RemoverGerados(canvas.transform, "PausePanel");
         RemoverGerados(canvas.transform, "SettingsPanel");
 
-        if (canvas.sortingOrder < 101)
+        // Acima do GameHudCanvas (102), que tem GraphicRaycaster e bloqueava os cliques da pausa.
+        if (canvas.sortingOrder < 200)
         {
-            Undo.RecordObject(canvas, "Raise canvas above Hotbar");
-            canvas.sortingOrder = 101;
+            Undo.RecordObject(canvas, "Raise canvas above HUD");
+            canvas.sortingOrder = 200;
         }
 
         var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
