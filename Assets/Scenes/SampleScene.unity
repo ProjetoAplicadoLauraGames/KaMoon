@@ -2068,6 +2068,9 @@ MonoBehaviour:
   corNormal: {r: 0, g: 1, b: 1, a: 1}
   corAlarme: {r: 1, g: 0, b: 0, a: 1}
   corPulsoClique: {r: 0, g: 1, b: 0, a: 1}
+  luzAlarmeTerminal: {fileID: 1529250112}
+  velocidadePiscar: 5
+  intensidadeMaxima: 4
 --- !u!1 &353438447
 GameObject:
   m_ObjectHideFlags: 0
@@ -5763,7 +5766,6 @@ MonoBehaviour:
   - {fileID: 85844136}
   - {fileID: 0}
   cameraP1: {fileID: 0}
-  cameraP2: {fileID: 0}
 --- !u!114 &951475284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5895,6 +5897,9 @@ MonoBehaviour:
   corNormal: {r: 0, g: 1, b: 1, a: 1}
   corAlarme: {r: 1, g: 0, b: 0, a: 1}
   corPulsoClique: {r: 0, g: 1, b: 0, a: 1}
+  luzAlarmeTerminal: {fileID: 699892181}
+  velocidadePiscar: 5
+  intensidadeMaxima: 4
 --- !u!1 &1067254955
 GameObject:
   m_ObjectHideFlags: 0
@@ -7917,7 +7922,6 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 25473812}
   cameraP1: {fileID: 0}
-  cameraP2: {fileID: 0}
 --- !u!65 &1367294980
 BoxCollider:
   m_ObjectHideFlags: 0
