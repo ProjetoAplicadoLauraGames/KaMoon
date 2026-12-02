@@ -5,30 +5,30 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel
+public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 {
-    [Header("Câmara Fixa & UI (Mesmo sistema da Estante)")]
+    [Header("Cï¿½mara Fixa & UI (Mesmo sistema da Estante)")]
     [Tooltip("Arrasta o painel do Canvas com a RawImage das TVs")]
     public GameObject painelTVsUI;
-    [Tooltip("Arrasta a Camera_TVs apontada para as 6 televisões")]
+    [Tooltip("Arrasta a Camera_TVs apontada para as 6 televisï¿½es")]
     public Camera cameraTVs;
 
-    [Header("Ecrãs das 6 TVs (Ordem: Cima Esq->Dir [0,1,2], Baixo Esq->Dir [3,4,5])")]
+    [Header("Ecrï¿½s das 6 TVs (Ordem: Cima Esq->Dir [0,1,2], Baixo Esq->Dir [3,4,5])")]
     public Renderer[] ecrasTV = new Renderer[6];
 
-    [Header("Cores dos Ecrãs")]
+    [Header("Cores dos Ecrï¿½s")]
     public Color corApagada = new Color(0.1f, 0.1f, 0.12f, 1f);
     public Color corSequencia = Color.cyan;
     public Color corCursor = Color.yellow;
     public Color corAcerto = Color.green;
     public Color corErro = Color.red;
 
-    [Header("Configuração da Sequência")]
+    [Header("Configuraï¿½ï¿½o da Sequï¿½ncia")]
     public int tamanhoSequencia = 5;
     public float tempoLuzAcesa = 0.55f;
     public float intervaloEntreLuzes = 0.25f;
 
-    [Header("Áudio (Opcional)")]
+    [Header("ï¿½udio (Opcional)")]
     public AudioSource audioSource;
     public AudioClip somBeep;
     public AudioClip somAcerto;
@@ -45,11 +45,27 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel
     private CapsuleMovement playerMovement;
     private PlayerInteraction playerInteraction;
 
+    // ---- Objetivo da partida (conta para a vitoria) ----
+    public string IdObjetivo => "TVs";
+    public bool Resolvido => puzzleResolvido;
+
+    public void AplicarResolvido()
+    {
+        if (puzzleResolvido) return;
+        puzzleResolvido = true;
+        for (int i = 0; i < ecrasTV.Length; i++) DefinirCorTV(i, corAcerto);
+        FecharPuzzle();
+    }
+
     void Awake()
     {
+        ObjetivosPartida.Registar(this);
+
         if (cameraTVs != null) cameraTVs.enabled = false;
         if (painelTVsUI != null) painelTVsUI.SetActive(false);
     }
+
+    void OnDestroy() => ObjetivosPartida.Desregistar(this);
 
     void Start()
     {
@@ -128,8 +144,8 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel
             dir       |= Gamepad.current.dpad.right.wasPressedThisFrame || Gamepad.current.leftStick.right.wasPressedThisFrame;
             cima      |= Gamepad.current.dpad.up.wasPressedThisFrame    || Gamepad.current.leftStick.up.wasPressedThisFrame;
             baixo     |= Gamepad.current.dpad.down.wasPressedThisFrame  || Gamepad.current.leftStick.down.wasPressedThisFrame;
-            confirmar |= Gamepad.current.buttonSouth.wasPressedThisFrame; // Botão A
-            sair      |= Gamepad.current.buttonEast.wasPressedThisFrame;  // Botão B
+            confirmar |= Gamepad.current.buttonSouth.wasPressedThisFrame; // Botï¿½o A
+            sair      |= Gamepad.current.buttonEast.wasPressedThisFrame;  // Botï¿½o B
         }
 
         if (Keyboard.current != null)
@@ -148,7 +164,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel
             return;
         }
 
-        // Navegação na grelha 3 colunas x 2 linhas
+        // Navegaï¿½ï¿½o na grelha 3 colunas x 2 linhas
         int coluna = indiceCursor % 3;
         int linha = indiceCursor / 3;
 
@@ -209,6 +225,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel
     {
         GameTimer.RegistarAcerto();
         puzzleResolvido = true;
+        ObjetivosPartida.MarcarResolvido(IdObjetivo);
         if (audioSource != null && somAcerto != null) audioSource.PlayOneShot(somAcerto);
 
         for (int i = 0; i < ecrasTV.Length; i++) DefinirCorTV(i, corAcerto);

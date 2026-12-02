@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
+public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 {
     [Header("C�mara Fixa & UI (Mesmo sistema da Estante/TVs)")]
     public GameObject painelSintonizadorUI;
@@ -47,11 +47,30 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
     private CapsuleMovement playerMovement;
     private PlayerInteraction playerInteraction;
 
+    // ---- Objetivo da partida (conta para a vitoria) ----
+    public string IdObjetivo => "Sintonizador";
+    public bool Resolvido => puzzleResolvido;
+
     void Awake()
     {
+        ObjetivosPartida.Registar(this);
+
         audioSource = GetComponent<AudioSource>();
         if (cameraSintonizador != null) cameraSintonizador.enabled = false;
         if (painelSintonizadorUI != null) painelSintonizadorUI.SetActive(false);
+    }
+
+    void OnDestroy() => ObjetivosPartida.Desregistar(this);
+
+    public void AplicarResolvido()
+    {
+        if (puzzleResolvido) return;
+        puzzleResolvido = true;
+        MudarCorLinha(linhaAlvo, Color.green);
+        MudarCorLinha(linhaJogador, Color.green);
+        if (audioEstatica != null) audioEstatica.Stop();
+        // So fecha se estiver aberto: nao rouba o controlo a outro puzzle.
+        if (emModoInteracao) FecharPuzzle();
     }
 
     void Start()
@@ -223,6 +242,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel
     {
         GameTimer.RegistarAcerto();
         puzzleResolvido = true;
+        ObjetivosPartida.MarcarResolvido(IdObjetivo);
         MudarCorLinha(linhaAlvo, Color.green);
         MudarCorLinha(linhaJogador, Color.green);
 

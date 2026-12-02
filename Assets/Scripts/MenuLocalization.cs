@@ -59,7 +59,12 @@ public enum MenuTextKey
     // Novas chaves entram no fim: o textKey e guardado como inteiro nas cenas.
     PauseGame,
     PauseScreen,
-    PauseHint
+    PauseHint,
+    // Ecrã de vitória (também no fim, pela mesma razão).
+    WinTitle,
+    WinSubtitle,
+    WinPlayAgain,
+    WinQuit
 }
 
 public static class MenuLocalization
@@ -151,6 +156,12 @@ public static class MenuLocalization
             case MenuTextKey.PauseGame: return portugues ? "JOGO" : "GAME";
             case MenuTextKey.PauseScreen: return portugues ? "ECRÃ" : "DISPLAY";
             case MenuTextKey.PauseHint: return portugues ? "ESC · VOLTAR AO JOGO" : "ESC · BACK TO GAME";
+            case MenuTextKey.WinTitle: return portugues ? "MISSÃO CUMPRIDA" : "MISSION COMPLETE";
+            case MenuTextKey.WinSubtitle: return portugues
+                ? "Desarmaram a estação a tempo. Boa jogada."
+                : "You disarmed the station in time. Well played.";
+            case MenuTextKey.WinPlayAgain: return portugues ? "Jogar de novo" : "Play again";
+            case MenuTextKey.WinQuit: return portugues ? "Menu inicial" : "Main menu";
             default: return key.ToString();
         }
     }

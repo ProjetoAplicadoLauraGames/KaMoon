@@ -96,6 +96,9 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        // O ecrã de vitória fica por cima e já congelou a partida.
+        if (WinScreen.Visivel) return;
+
         if (!EmPausa)
         {
             if (HaModalAberto || !EscPressionado()) return;
@@ -318,7 +321,7 @@ public class PauseMenu : MonoBehaviour
     }
 
     /// <summary>Garante um EventSystem ativo: sem ele os cliques nao chegam ao painel.</summary>
-    private static void GarantirEventSystem()
+    internal static void GarantirEventSystem()
     {
         EventSystem atual = EventSystem.current;
         if (atual != null && atual.isActiveAndEnabled) return;

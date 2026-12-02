@@ -14,6 +14,7 @@ public enum NetAcao : byte
     Reabastecer = 5,
     ApanharItem = 6,
     AjustarTempo = 7, // tempo = delta em segundos (negativo = penalidade)
+    Puzzle = 8,       // texto = id do objetivo concluido (ver ObjetivosPartida)
 }
 
 /// <summary>Pose do avatar do próprio cliente (cliente -> servidor), 20 Hz.</summary>
@@ -61,6 +62,8 @@ public struct EstadoPartidaMessage : NetworkMessage
     public bool keypadResolvido;
     public bool caboResolvido;
     public bool derrota;
+    public bool vitoria;
+    public string objetivosFeitos; // ids separados por '|'
 }
 
 /// <summary>
