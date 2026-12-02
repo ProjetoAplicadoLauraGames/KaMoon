@@ -144,7 +144,7 @@ public static class ModeMenuBuilder
         UnityEventTools.AddVoidPersistentListener(lobbyRoomTwo.onClick, mode.EscolherSala2);
         UnityEventTools.AddVoidPersistentListener(lobbyPronto.onClick, mode.AlternarPronto);
         UnityEventTools.AddVoidPersistentListener(lobbyIniciar.onClick, mode.Iniciar);
-        UnityEventTools.AddVoidPersistentListener(lobbyVoltar.onClick, mode.VoltarLobby);
+        UnityEventTools.AddVoidPersistentListener(lobbyVoltar.onClick, mode.Voltar);
         var lobbyCancel = Undo.AddComponent<MenuCancel>(lobbyPanel);
         lobbyCancel.backButton = lobbyVoltar;
 

@@ -11284,7 +11284,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1218854127}
         m_TargetAssemblyTypeName: ModeMenu, Assembly-CSharp
-        m_MethodName: VoltarLobby
+        m_MethodName: Voltar
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
