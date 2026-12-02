@@ -87,6 +87,7 @@ public class ModeMenu : MonoBehaviour
 
     public void AbrirLobby()
     {
+        if (mainMenu != null) mainMenu.gameObject.SetActive(false);
         modePanel.SetActive(false);
         lobbyPanel.SetActive(true);
         ReporLobby();
@@ -183,6 +184,7 @@ public class ModeMenu : MonoBehaviour
     public void Voltar()
     {
         ReporLobby();
+        lobbyPanel.SetActive(false);
         modePanel.SetActive(false);
         if (mainMenu != null) mainMenu.gameObject.SetActive(true);
     }
