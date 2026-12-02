@@ -184,7 +184,8 @@ public static class ModeMenuBuilder
         roomChoice.SetActive(false);
         lobbyCriar.gameObject.SetActive(true);
 
-        SubstituirListener(playButton, mainMenu, mainMenu.OpenMode, "OpenBriefing", "OpenMode");
+        // Jogar entra diretamente no lobby: nao ha outro modo para escolher.
+        SubstituirListener(playButton, mainMenu, mode.AbrirLobby, "OpenBriefing", "OpenMode");
 
         Undo.CollapseUndoOperations(grupo);
         EditorSceneManager.MarkSceneDirty(cena);
