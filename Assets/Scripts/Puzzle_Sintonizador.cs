@@ -42,7 +42,7 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     private float tempoAlinhado = 0f;
     private float faseAnimacao = 0f;
     private bool emModoInteracao = false;
-    private bool puzzleResolvido = false;
+    [HideInInspector] public bool puzzleResolvido = false;
 
     private CapsuleMovement playerMovement;
     private PlayerInteraction playerInteraction;

@@ -12,7 +12,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 
     [Header("Regras")]
     [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
-    public int indiceCaboCorreto = 1; // Ex: segundo cabo (Azul)
+    [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
 
     private bool moduloResolvido = false;
     private PlayerInteraction[] interacoesJogadores;
@@ -46,6 +46,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 
     void Start()
     {
+        indiceCaboCorreto = Random.Range(0, cabos.Length);
         interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
 
         if (painelPuzzle != null)
