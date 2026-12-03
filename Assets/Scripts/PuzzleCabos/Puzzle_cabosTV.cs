@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PuzzleCabosTV : MonoBehaviour, IInteragivel
+public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 {
     [Header("Painel UI")]
     public GameObject painelPuzzle;
@@ -12,13 +12,41 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel
 
     [Header("Regras")]
     [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
-    public int indiceCaboCorreto = 1; // Ex: segundo cabo (Azul)
+    [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
 
     private bool moduloResolvido = false;
     private PlayerInteraction[] interacoesJogadores;
 
+    // ---- Objetivo da partida (conta para a vitoria) ----
+    public string IdObjetivo => "Cabos";
+    public bool Resolvido => moduloResolvido;
+
+    void Awake() => ObjetivosPartida.Registar(this);
+
+    void OnDestroy() => ObjetivosPartida.Desregistar(this);
+
+    /// <summary>Modulo desarmado: avisa quem decide a vitoria.</summary>
+    private void ConcluirModulo()
+    {
+        moduloResolvido = true;
+        ObjetivosPartida.MarcarResolvido(IdObjetivo);
+    }
+
+    public void AplicarResolvido()
+    {
+        if (moduloResolvido) return;
+        ConcluirModulo();
+        if (cabos != null)
+        {
+            foreach (Button cabo in cabos)
+                if (cabo != null) cabo.interactable = false;
+        }
+        FecharPuzzle();
+    }
+
     void Start()
     {
+        indiceCaboCorreto = Random.Range(0, cabos.Length);
         interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
 
         if (painelPuzzle != null)
@@ -49,14 +77,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel
     private void AplicarEstadoRede()
     {
         if (moduloResolvido || !NetMatch.CaboResolvido) return;
-
-        moduloResolvido = true;
-        if (cabos != null)
-        {
-            foreach (Button cabo in cabos)
-                if (cabo != null) cabo.interactable = false;
-        }
-        FecharPuzzle();
+        AplicarResolvido();
     }
 
     public void AbrirPuzzle()
@@ -101,7 +122,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel
         {
             GameTimer.RegistarAcerto();
             Debug.Log("<color=green>[PUZZLE]</color> Modulo Desativado!");
-            moduloResolvido = true;
+            ConcluirModulo();
             Invoke(nameof(FecharPuzzle), 1.0f);
         }
         else

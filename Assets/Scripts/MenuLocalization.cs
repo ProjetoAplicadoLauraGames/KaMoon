@@ -55,7 +55,16 @@ public enum MenuTextKey
     PauseControls,
     PauseSensitivity,
     PauseControlsList,
-    PauseSound
+    PauseSound,
+    // Novas chaves entram no fim: o textKey e guardado como inteiro nas cenas.
+    PauseGame,
+    PauseScreen,
+    PauseHint,
+    // Ecrã de vitória (também no fim, pela mesma razão).
+    WinTitle,
+    WinSubtitle,
+    WinPlayAgain,
+    WinQuit
 }
 
 public static class MenuLocalization
@@ -112,8 +121,8 @@ public static class MenuLocalization
             case MenuTextKey.LobbyTitle: return portugues ? "MULTIPLAYER COOP" : "MULTIPLAYER CO-OP";
             case MenuTextKey.LobbyHelp: return portugues ? "Quem cria a partida fica visível na rede; o outro entra pela lista de salas." : "Whoever creates the match becomes visible on the network; the other joins from the room list.";
             case MenuTextKey.LobbyCreated: return portugues ? "SALA LOCAL · 1 JOGADOR (TU)" : "LOCAL ROOM · 1 PLAYER (YOU)";
-            case MenuTextKey.LobbyCreate: return portugues ? "Criar partida" : "Create match";
-            case MenuTextKey.LobbyJoin: return portugues ? "Entrar" : "Join";
+            case MenuTextKey.LobbyCreate: return portugues ? "Criar partida (anfitrião)" : "Create match (host)";
+            case MenuTextKey.LobbyJoin: return portugues ? "Entrar numa sala" : "Join a room";
             case MenuTextKey.LobbyStart: return portugues ? "Iniciar missão" : "Start mission";
             case MenuTextKey.LobbyRoomTitle: return portugues ? "ESCOLHE A TUA SALA" : "CHOOSE YOUR ROOM";
             case MenuTextKey.LobbyRoomOne: return portugues ? "Sala 1 · Pistas" : "Room 1 · Clues";
@@ -136,7 +145,7 @@ public static class MenuLocalization
             case MenuTextKey.LobbyHostAdvertised: return portugues ? "A tua sala está visível para os outros jogadores na rede." : "Your room is visible to other players on the network.";
             case MenuTextKey.LobbyPeerLeft: return portugues ? "A partida terminou: um dos jogadores saiu." : "The match ended: one of the players left.";
             case MenuTextKey.PauseTitle: return portugues ? "PAUSA" : "PAUSE";
-            case MenuTextKey.PauseResume: return portugues ? "RESUMO" : "RESUME";
+            case MenuTextKey.PauseResume: return portugues ? "RETOMAR" : "RESUME";
             case MenuTextKey.PauseSettings: return portugues ? "DEFINIÇÕES" : "SETTINGS";
             case MenuTextKey.PauseControls: return portugues ? "CONTROLOS" : "CONTROLS";
             case MenuTextKey.PauseSensitivity: return portugues ? "SENSIBILIDADE" : "SENSITIVITY";
@@ -144,6 +153,15 @@ public static class MenuLocalization
                 ? "Mover · W A S D / setas · left stick\nOlhar · rato / right stick\nInteragir · E / A\nLanterna · F / Y\nRádio (manter) · V / LT\nInventário · 1–4 · G / R3\nCancelar · ESC / B"
                 : "Move · W A S D / arrows · left stick\nLook · mouse / right stick\nInteract · E / A\nFlashlight · F / Y\nRadio (hold) · V / LT\nInventory · 1–4 · G / R3\nCancel · ESC / B";
             case MenuTextKey.PauseSound: return portugues ? "SOM" : "SOUND";
+            case MenuTextKey.PauseGame: return portugues ? "JOGO" : "GAME";
+            case MenuTextKey.PauseScreen: return portugues ? "ECRÃ" : "DISPLAY";
+            case MenuTextKey.PauseHint: return portugues ? "ESC · VOLTAR AO JOGO" : "ESC · BACK TO GAME";
+            case MenuTextKey.WinTitle: return portugues ? "MISSÃO CUMPRIDA" : "MISSION COMPLETE";
+            case MenuTextKey.WinSubtitle: return portugues
+                ? "Desarmaram a estação a tempo. Boa jogada."
+                : "You disarmed the station in time. Well played.";
+            case MenuTextKey.WinPlayAgain: return portugues ? "Jogar de novo" : "Play again";
+            case MenuTextKey.WinQuit: return portugues ? "Menu inicial" : "Main menu";
             default: return key.ToString();
         }
     }

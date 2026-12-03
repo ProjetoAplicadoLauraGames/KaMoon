@@ -116,7 +116,8 @@ public class CapsuleMovement : MonoBehaviour
     private void Update()
     {
         ReadInput();
-        HandleMouseLook();
+        if (!PauseMenu.EmPausa && !PauseMenu.HaModalAberto)
+            HandleMouseLook();
     }
 
     private void FixedUpdate()
@@ -208,7 +209,8 @@ public class CapsuleMovement : MonoBehaviour
             return;
 
         Mouse mouse = Mouse.current;
-        if (mouse == null)
+        // Com o cursor desbloqueado (pausa/menus) o rato nao pode rodar a camara.
+        if (mouse == null || Cursor.lockState != CursorLockMode.Locked)
             return;
 
         Vector2 mouseDelta = mouse.delta.ReadValue();

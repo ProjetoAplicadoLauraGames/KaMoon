@@ -94,52 +94,74 @@ public static class ModeMenuBuilder
         // ---- Painel de lobby ----
         var lobbyPanel = CriarPainel(canvas.transform, "LobbyPanel");
         CriarLabel(lobbyPanel.transform, "Title", MenuTextKey.LobbyTitle,
-            new Vector2(0f, 450f), new Vector2(620f, 70f), 40, FontStyles.Bold, TextColor, font);
+            new Vector2(0f, LobbyLayout.TitleY), new Vector2(620f, LobbyLayout.TitleHeight), 40,
+            FontStyles.Bold, TextColor, font);
         var status = CriarLabel(lobbyPanel.transform, "HostBadge", MenuTextKey.LobbyHost,
-            new Vector2(350f, 455f), new Vector2(180f, 36f), 18, FontStyles.Bold, AccentColor, font);
+            new Vector2(LobbyLayout.HostBadgeX, LobbyLayout.HostBadgeY), new Vector2(180f, 36f), 18,
+            FontStyles.Bold, AccentColor, font);
         status.alignment = TextAlignmentOptions.Right;
         CriarLabel(lobbyPanel.transform, "Note", MenuTextKey.LobbyHelp,
-            new Vector2(0f, 380f), new Vector2(860f, 60f), 19, FontStyles.Normal, MutedColor, font);
+            new Vector2(0f, LobbyLayout.NoteY), new Vector2(860f, LobbyLayout.NoteHeight), 19,
+            FontStyles.Normal, MutedColor, font);
 
         // Sem campos de nome/IP: a lista de salas (descoberta em LAN) é preenchida em runtime.
         var salasGrupo = new GameObject("RoomsList", typeof(RectTransform));
         var salasRt = salasGrupo.GetComponent<RectTransform>();
         salasRt.SetParent(lobbyPanel.transform, false);
         salasRt.anchorMin = salasRt.anchorMax = salasRt.pivot = new Vector2(0.5f, 0.5f);
-        salasRt.anchoredPosition = new Vector2(0f, 140f);
-        salasRt.sizeDelta = new Vector2(620f, 160f);
+        salasRt.anchoredPosition = new Vector2(0f, LobbyLayout.RoomsY);
+        salasRt.sizeDelta = new Vector2(LobbyLayout.RoomsWidth, LobbyLayout.RoomsHeight);
         Undo.RegisterCreatedObjectUndo(salasGrupo, "Create RoomsList");
 
+        var salasCartao = new GameObject("RoomsCard", typeof(RectTransform), typeof(Image));
+        var cartaoRt = salasCartao.GetComponent<RectTransform>();
+        cartaoRt.SetParent(salasRt, false);
+        cartaoRt.anchorMin = Vector2.zero;
+        cartaoRt.anchorMax = Vector2.one;
+        cartaoRt.offsetMin = cartaoRt.offsetMax = Vector2.zero;
+        var cartaoImagem = salasCartao.GetComponent<Image>();
+        cartaoImagem.color = LobbyLayout.CardColor;
+        cartaoImagem.raycastTarget = false;
+        Undo.RegisterCreatedObjectUndo(salasCartao, "Create RoomsCard");
+
         var lobbyCriar = CriarBotao(lobbyPanel.transform, "Create", MenuTextKey.LobbyCreate,
-            new Vector2(-150f, 240f), font);
-        var lobbyEntrar = CriarBotao(lobbyPanel.transform, "Join", MenuTextKey.LobbyJoin,
-            new Vector2(150f, 240f), font);
+            new Vector2(0f, LobbyLayout.ActionY), font,
+            new Vector2(LobbyLayout.ActionWidth, LobbyLayout.ActionHeight));
 
         var netStatus = CriarTexto(lobbyPanel.transform, "NetStatus", string.Empty,
-            new Vector2(0f, 92f), new Vector2(860f, 40f), 19, FontStyles.Normal, MutedColor, font);
+            new Vector2(0f, LobbyLayout.NetStatusY),
+            new Vector2(860f, LobbyLayout.NetStatusHeight), 19,
+            FontStyles.Normal, MutedColor, font);
 
         var playersLabel = CriarTexto(lobbyPanel.transform, "Players", string.Empty,
-            new Vector2(0f, 8f), new Vector2(820f, 100f), 22, FontStyles.Normal, TextColor, font);
+            new Vector2(0f, LobbyLayout.PlayersY), new Vector2(820f, LobbyLayout.PlayersHeight), 22,
+            FontStyles.Normal, TextColor, font);
         playersLabel.alignment = TextAlignmentOptions.Left;
 
         var roomChoice = CriarGrupo(lobbyPanel.transform, "RoomChoice");
         CriarLabel(roomChoice.transform, "RoomTitle", MenuTextKey.LobbyRoomTitle,
-            new Vector2(0f, -64f), new Vector2(760f, 36f), 20, FontStyles.Bold, MutedColor, font);
+            new Vector2(0f, LobbyLayout.RoomTitleY),
+            new Vector2(760f, LobbyLayout.RoomTitleHeight), 20,
+            FontStyles.Bold, MutedColor, font);
         var lobbyRoomOne = CriarBotao(roomChoice.transform, "RoomOne", MenuTextKey.LobbyRoomOne,
-            new Vector2(-170f, -124f), font);
+            new Vector2(-LobbyLayout.RoomButtonsX, LobbyLayout.RoomButtonsY), font,
+            new Vector2(270f, LobbyLayout.RoomButtonHeight));
         var lobbyRoomTwo = CriarBotao(roomChoice.transform, "RoomTwo", MenuTextKey.LobbyRoomTwo,
-            new Vector2(170f, -124f), font);
+            new Vector2(LobbyLayout.RoomButtonsX, LobbyLayout.RoomButtonsY), font,
+            new Vector2(270f, LobbyLayout.RoomButtonHeight));
 
         var lobbyPronto = CriarBotao(lobbyPanel.transform, "Ready", MenuTextKey.LobbyReady,
-            new Vector2(0f, -210f), font);
+            new Vector2(0f, LobbyLayout.ReadyY), font,
+            new Vector2(270f, LobbyLayout.ReadyHeight));
         var lobbyIniciar = CriarBotao(lobbyPanel.transform, "Start", MenuTextKey.LobbyStart,
-            new Vector2(0f, -278f), font);
+            new Vector2(0f, LobbyLayout.StartY), font,
+            new Vector2(270f, LobbyLayout.StartHeight));
         var lobbyVoltar = CriarBotao(lobbyPanel.transform, "Back", MenuTextKey.Back,
-            new Vector2(0f, -350f), font);
+            new Vector2(0f, LobbyLayout.BackY), font,
+            new Vector2(LobbyLayout.BackWidth, LobbyLayout.BackHeight));
         DefinirCamadaUI(lobbyPanel);
 
         UnityEventTools.AddVoidPersistentListener(lobbyCriar.onClick, mode.CriarSala);
-        UnityEventTools.AddVoidPersistentListener(lobbyEntrar.onClick, mode.Entrar);
         UnityEventTools.AddVoidPersistentListener(lobbyRoomOne.onClick, mode.EscolherSala1);
         UnityEventTools.AddVoidPersistentListener(lobbyRoomTwo.onClick, mode.EscolherSala2);
         UnityEventTools.AddVoidPersistentListener(lobbyPronto.onClick, mode.AlternarPronto);
@@ -151,7 +173,6 @@ public static class ModeMenuBuilder
         mode.modePanel = modePanel;
         mode.lobbyPanel = lobbyPanel;
         mode.createButton = lobbyCriar;
-        mode.joinButton = lobbyEntrar;
         mode.startButton = lobbyIniciar;
         mode.readyButton = lobbyPronto;
         mode.nameField = null;
@@ -303,10 +324,10 @@ public static class ModeMenuBuilder
     }
 
     private static Button CriarBotao(Transform pai, string nome, MenuTextKey key, Vector2 posicao,
-        TMP_FontAsset font)
+        TMP_FontAsset font, Vector2? tamanho = null)
     {
         var go = new GameObject(nome, typeof(RectTransform), typeof(Image), typeof(Button));
-        Colocar(go.transform, pai, posicao, new Vector2(270f, 60f));
+        Colocar(go.transform, pai, posicao, tamanho ?? new Vector2(270f, 60f));
         var imagem = go.GetComponent<Image>();
         imagem.color = Color.white;
         var botao = go.GetComponent<Button>();

@@ -16,7 +16,6 @@ public class ModeMenu : MonoBehaviour
 
     [Header("Lobby")]
     public Button createButton;
-    public Button joinButton;
     public Button startButton;
     public Button readyButton;
     public TMP_InputField nameField;
@@ -89,10 +88,12 @@ public class ModeMenu : MonoBehaviour
     {
         if (mainMenu != null) mainMenu.gameObject.SetActive(false);
         modePanel.SetActive(false);
+        // Limpar antes de mostrar: os campos antigos não podem aparecer um frame.
+        LimparLegado();
         lobbyPanel.SetActive(true);
         ReporLobby();
-        EsconderCamposManuais();
         PrepararLista();
+        DisporLobby();
         assinaturaSalas = null;
         LobbyDiscovery.Procurar();
         AtualizarSalas();
@@ -113,25 +114,6 @@ public class ModeMenu : MonoBehaviour
         erroLigacao = false;
         MatchGuard.Aviso = null;
         AtualizarLobby();
-    }
-
-    /// <summary>Fallback do botão antigo: entra na primeira sala encontrada na rede.</summary>
-    public void Entrar()
-    {
-        if (Ligado) return;
-
-        List<LobbyServerResponse> salas = LobbyDiscovery.Lista();
-        if (salas.Count == 0)
-        {
-            // Sem salas ainda: volta a procurar na rede.
-            LobbyDiscovery.Procurar();
-            assinaturaSalas = null;
-            AtualizarLobby();
-            AtualizarSalas();
-            return;
-        }
-
-        EntrarEm(salas[0].uri.ToString());
     }
 
     /// <summary>Entra numa sala anunciada na rede (sem escrever IP).</summary>
@@ -267,8 +249,6 @@ public class ModeMenu : MonoBehaviour
         List<LobbyPlayer> jogadores = Jogadores();
 
         if (createButton != null) createButton.gameObject.SetActive(!ligado);
-        // Entrar fica sempre clicável: sem salas, repete a procura na rede.
-        if (joinButton != null) joinButton.gameObject.SetActive(!ligado);
         if (nameField != null) nameField.gameObject.SetActive(false);
         if (ipField != null) ipField.gameObject.SetActive(false);
         if (roomChoice != null) roomChoice.SetActive(confirmado);
@@ -301,6 +281,8 @@ public class ModeMenu : MonoBehaviour
 
         PintarSala(roomOneLabel, LobbySession.Sala == 1);
         PintarSala(roomTwoLabel, LobbySession.Sala == 2);
+
+        DisporLobby();
     }
 
     private string TextoEstado(bool ligado, bool confirmado, bool anfitriao, List<LobbyPlayer> jogadores)
@@ -309,7 +291,8 @@ public class ModeMenu : MonoBehaviour
         {
             if (!string.IsNullOrEmpty(MatchGuard.Aviso)) return MatchGuard.Aviso;
             if (erroLigacao) return MenuLocalization.GetText(MenuTextKey.LobbyFailed);
-            return MenuLocalization.GetText(tentouLigar ? MenuTextKey.LobbyConnecting : MenuTextKey.LobbyHelp);
+            // A ajuda já está no aviso do painel: aqui só interessa o estado da ligação.
+            return tentouLigar ? MenuLocalization.GetText(MenuTextKey.LobbyConnecting) : string.Empty;
         }
 
         if (!confirmado)
@@ -363,17 +346,14 @@ public class ModeMenu : MonoBehaviour
         if (rotulo != null) rotulo.color = escolhida ? roomSelectedColor : roomNormalColor;
     }
 
-    /// <summary>Esconde as etiquetas antigas de Nome/IP e o botão Entrar do painel atual.</summary>
-    private void EsconderCamposManuais()
+    /// <summary>Esconde o que sobrou das versões antigas do painel (nome, IP e botão Entrar).</summary>
+    private void LimparLegado()
     {
-        // Criar e Entrar ficam lado a lado no lugar dos antigos campos de nome/IP.
-        Posicionar(createButton, new Vector2(-150f, 240f));
-        Posicionar(joinButton, new Vector2(150f, 240f));
-
         if (nameField != null) nameField.gameObject.SetActive(false);
         if (ipField != null) ipField.gameObject.SetActive(false);
         OcultarPorNome("NameLabel");
         OcultarPorNome("IpLabel");
+        OcultarPorNome("Join");
     }
 
     private void OcultarPorNome(string nome)
@@ -384,7 +364,7 @@ public class ModeMenu : MonoBehaviour
             if (filho.name == nome) filho.gameObject.SetActive(false);
     }
 
-    /// <summary>Cria (uma vez) o grupo com o título e o estado da lista de salas.</summary>
+    /// <summary>Cria (uma vez) o cartão com o título, o estado e as salas descobertas.</summary>
     private void PrepararLista()
     {
         if (listaSalas != null || lobbyPanel == null) return;
@@ -392,33 +372,61 @@ public class ModeMenu : MonoBehaviour
         if (roomsContainer == null)
         {
             var grupo = new GameObject("RoomsList", typeof(RectTransform));
-            var rt = grupo.GetComponent<RectTransform>();
-            rt.SetParent(lobbyPanel.transform, false);
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, 140f);
-            rt.sizeDelta = new Vector2(620f, 160f);
-            roomsContainer = rt;
+            roomsContainer = grupo.GetComponent<RectTransform>();
+            roomsContainer.SetParent(lobbyPanel.transform, false);
         }
 
         listaSalas = roomsContainer;
+        listaSalas.anchorMin = listaSalas.anchorMax = listaSalas.pivot = new Vector2(0.5f, 0.5f);
+        listaSalas.anchoredPosition = new Vector2(0f, LobbyLayout.RoomsY);
+        listaSalas.sizeDelta = new Vector2(LobbyLayout.RoomsWidth, LobbyLayout.RoomsHeight);
 
-        TMP_Text titulo = CriarTextoLista("RoomsTitle", new Vector2(0f, 56f), 20, FontStyles.Bold);
-        titulo.gameObject.AddComponent<MenuLocalizedText>().SetKey(MenuTextKey.LobbyRoomsTitle);
+        if (listaSalas.Find("RoomsCard") == null)
+        {
+            var cartao = new GameObject("RoomsCard", typeof(RectTransform), typeof(Image));
+            var rt = cartao.GetComponent<RectTransform>();
+            rt.SetParent(listaSalas, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var imagem = cartao.GetComponent<Image>();
+            imagem.color = LobbyLayout.CardColor;
+            imagem.raycastTarget = false;
+            cartao.transform.SetAsFirstSibling();
+        }
 
-        estadoSalas = CriarTextoLista("RoomsStatus", new Vector2(0f, 28f), 18, FontStyles.Normal);
-        estadoSalas.gameObject.AddComponent<MenuLocalizedText>().SetKey(MenuTextKey.LobbyNoRooms);
+        TMP_Text titulo = CriarTextoLista("RoomsTitle", new Vector2(0f, LobbyLayout.RoomsTitleY),
+            LobbyLayout.RoomsTitleHeight, 20, FontStyles.Bold);
+        Chave(titulo, MenuTextKey.LobbyRoomsTitle);
+
+        estadoSalas = CriarTextoLista("RoomsStatus", new Vector2(0f, LobbyLayout.RoomsStatusY),
+            LobbyLayout.RoomsStatusHeight, 18, FontStyles.Normal);
+        Chave(estadoSalas, MenuTextKey.LobbyNoRooms);
     }
 
-    private TMP_Text CriarTextoLista(string nome, Vector2 posicao, int tamanho, FontStyles estilo)
+    private static void Chave(TMP_Text texto, MenuTextKey chave)
     {
-        var go = new GameObject(nome, typeof(RectTransform), typeof(TextMeshProUGUI));
-        var rt = go.GetComponent<RectTransform>();
-        rt.SetParent(listaSalas, false);
+        MenuLocalizedText localizado = texto.GetComponent<MenuLocalizedText>();
+        if (localizado == null) localizado = texto.gameObject.AddComponent<MenuLocalizedText>();
+        localizado.SetKey(chave);
+    }
+
+    private TMP_Text CriarTextoLista(string nome, Vector2 posicao, float altura, int tamanho, FontStyles estilo)
+    {
+        Transform existente = listaSalas.Find(nome);
+        TMP_Text texto = existente != null ? existente.GetComponent<TMP_Text>() : null;
+        if (texto == null)
+        {
+            var go = new GameObject(nome, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(listaSalas, false);
+            texto = go.GetComponent<TMP_Text>();
+        }
+
+        var rt = texto.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = posicao;
-        rt.sizeDelta = new Vector2(620f, 34f);
+        rt.sizeDelta = new Vector2(LobbyLayout.RoomsWidth, altura);
 
-        var texto = go.GetComponent<TextMeshProUGUI>();
         TMP_Text modelo = playersLabel != null ? playersLabel : lobbyStatus;
         if (modelo != null) texto.font = modelo.font;
         texto.fontSize = tamanho;
@@ -438,29 +446,27 @@ public class ModeMenu : MonoBehaviour
         if (listaSalas == null) return;
 
         bool ligado = Ligado;
-        List<LobbyServerResponse> encontradas = ligado ? new List<LobbyServerResponse>() : LobbyDiscovery.Lista();
+        // Com ligação a lista de LAN deixa de fazer sentido: o espaço é dos jogadores.
+        listaSalas.gameObject.SetActive(!ligado);
+        if (ligado) return;
 
-        string assinatura = ligado ? "ligado" : Assinatura(encontradas);
+        List<LobbyServerResponse> encontradas = LobbyDiscovery.Lista();
+        string assinatura = Assinatura(encontradas);
         if (assinatura == assinaturaSalas) return;
         assinaturaSalas = assinatura;
 
         for (int i = listaSalas.childCount - 1; i >= 0; i--)
         {
             Transform filho = listaSalas.GetChild(i);
-            if (filho.name == "RoomsTitle" || filho.name == "RoomsStatus") continue;
+            if (filho.name == "RoomsTitle" || filho.name == "RoomsStatus" || filho.name == "RoomsCard") continue;
             Destroy(filho.gameObject);
         }
 
         if (estadoSalas != null)
         {
-            estadoSalas.gameObject.SetActive(!ligado);
             MenuTextKey chave = encontradas.Count == 0 ? MenuTextKey.LobbyNoRooms : MenuTextKey.LobbySearching;
-            var localizado = estadoSalas.GetComponent<MenuLocalizedText>();
-            if (localizado != null) localizado.SetKey(chave);
-            else estadoSalas.text = MenuLocalization.GetText(chave);
+            Chave(estadoSalas, chave);
         }
-
-        if (ligado) return;
 
         for (int i = 0; i < encontradas.Count && i < 2; i++)
             CriarBotaoSala(encontradas[i].uri, encontradas[i].anfitrao, i);
@@ -480,8 +486,9 @@ public class ModeMenu : MonoBehaviour
         var rt = go.GetComponent<RectTransform>();
         rt.SetParent(listaSalas, false);
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(0f, -10f - indice * 44f);
-        rt.sizeDelta = new Vector2(560f, 40f);
+        rt.anchoredPosition = new Vector2(0f,
+            LobbyLayout.RoomsFirstRowY - indice * LobbyLayout.RoomsRowSpacing);
+        rt.sizeDelta = new Vector2(LobbyLayout.RoomsRowWidth, LobbyLayout.RoomsRowHeight);
 
         var imagem = go.GetComponent<Image>();
         var botao = go.GetComponent<Button>();
@@ -514,17 +521,64 @@ public class ModeMenu : MonoBehaviour
         string nome = string.IsNullOrWhiteSpace(anfitrao)
             ? MenuLocalization.GetText(MenuTextKey.LobbyHost)
             : anfitrao;
-        texto.text = MenuLocalization.GetText(MenuTextKey.LobbyJoinRoom) + "  ·  " + nome;
+        texto.text = MenuLocalization.GetText(MenuTextKey.LobbyHost) + ": " + nome +
+                     "  —  " + MenuLocalization.GetText(MenuTextKey.LobbyJoinRoom);
 
         string endereco = uri.ToString();
         botao.onClick.AddListener(() => EntrarEm(endereco));
     }
 
-    private static void Posicionar(Button botao, Vector2 posicao)
+    /// <summary>Dispõe o painel inteiro: é o runtime que manda, para a cena não divergir do código.</summary>
+    private void DisporLobby()
     {
-        if (botao == null) return;
-        var rt = botao.GetComponent<RectTransform>();
-        if (rt != null) rt.anchoredPosition = posicao;
+        if (lobbyPanel == null) return;
+
+        Transform painel = lobbyPanel.transform;
+
+        Colocar(painel, "Title", new Vector2(0f, LobbyLayout.TitleY),
+            new Vector2(620f, LobbyLayout.TitleHeight));
+        Colocar(painel, "HostBadge", new Vector2(LobbyLayout.HostBadgeX, LobbyLayout.HostBadgeY),
+            new Vector2(180f, 36f));
+        Colocar(painel, "Note", new Vector2(0f, LobbyLayout.NoteY),
+            new Vector2(860f, LobbyLayout.NoteHeight));
+
+        Colocar(painel, "Create", new Vector2(0f, LobbyLayout.ActionY),
+            new Vector2(LobbyLayout.ActionWidth, LobbyLayout.ActionHeight));
+        Colocar(painel, "Players", new Vector2(0f, LobbyLayout.PlayersY),
+            new Vector2(820f, LobbyLayout.PlayersHeight));
+
+        Transform escolha = painel.Find("RoomChoice");
+        if (escolha != null)
+        {
+            Colocar(escolha, "RoomTitle", new Vector2(0f, LobbyLayout.RoomTitleY),
+                new Vector2(760f, LobbyLayout.RoomTitleHeight));
+            Colocar(escolha, "RoomOne", new Vector2(-LobbyLayout.RoomButtonsX, LobbyLayout.RoomButtonsY),
+                new Vector2(270f, LobbyLayout.RoomButtonHeight));
+            Colocar(escolha, "RoomTwo", new Vector2(LobbyLayout.RoomButtonsX, LobbyLayout.RoomButtonsY),
+                new Vector2(270f, LobbyLayout.RoomButtonHeight));
+        }
+
+        Colocar(painel, "Ready", new Vector2(0f, LobbyLayout.ReadyY),
+            new Vector2(270f, LobbyLayout.ReadyHeight));
+        Colocar(painel, "Start", new Vector2(0f, LobbyLayout.StartY),
+            new Vector2(270f, LobbyLayout.StartHeight));
+        Colocar(painel, "NetStatus", new Vector2(0f, LobbyLayout.NetStatusY),
+            new Vector2(860f, LobbyLayout.NetStatusHeight));
+        Colocar(painel, "Back", new Vector2(0f, LobbyLayout.BackY),
+            new Vector2(LobbyLayout.BackWidth, LobbyLayout.BackHeight));
+    }
+
+    private static void Colocar(Transform pai, string nome, Vector2 posicao, Vector2 tamanho)
+    {
+        Transform filho = pai.Find(nome);
+        if (filho == null) return;
+
+        var rt = filho.GetComponent<RectTransform>();
+        if (rt == null) return;
+
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = posicao;
+        rt.sizeDelta = tamanho;
     }
 
     private void Focar(Button botao)
@@ -532,4 +586,61 @@ public class ModeMenu : MonoBehaviour
         if (botao != null && botao.gameObject.activeInHierarchy && EventSystem.current != null)
             botao.Select();
     }
+}
+
+/// <summary>
+/// Coordenadas do painel de lobby (ancoragem central), partilhadas pelo builder da cena
+/// (ModeMenuBuilder) e pelo fallback em runtime, para o layout nao voltar a divergir.
+/// </summary>
+public static class LobbyLayout
+{
+    // O canvas de referencia e 1280x720, logo o painel so tem 360 unidades para
+    // cada lado do centro: tudo o que passe dai fica cortado no ecra.
+    public const float TitleY = 300f;
+    public const float TitleHeight = 50f;
+    public const float HostBadgeX = 350f;
+    public const float HostBadgeY = 303f;
+
+    public const float NoteY = 246f;
+    public const float NoteHeight = 46f;
+
+    // Botao principal de quem cria a sala (so aparece desligado).
+    public const float ActionY = 172f;
+    public const float ActionWidth = 600f;
+    public const float ActionHeight = 66f;
+
+    // Cartao da lista de salas em LAN.
+    public const float RoomsY = 20f;
+    public const float RoomsWidth = 620f;
+    public const float RoomsHeight = 180f;
+    public const float RoomsTitleY = 64f;
+    public const float RoomsTitleHeight = 24f;
+    public const float RoomsStatusY = 34f;
+    public const float RoomsStatusHeight = 24f;
+    public const float RoomsFirstRowY = -8f;
+    public const float RoomsRowSpacing = 44f;
+    public const float RoomsRowWidth = 560f;
+    public const float RoomsRowHeight = 38f;
+
+    // Estado ligado: jogadores, escolha de sala e acoes.
+    public const float PlayersY = 172f;
+    public const float PlayersHeight = 60f;
+    public const float RoomTitleY = 100f;
+    public const float RoomTitleHeight = 24f;
+    public const float RoomButtonsX = 170f;
+    public const float RoomButtonsY = 54f;
+    public const float RoomButtonHeight = 56f;
+    public const float ReadyY = -6f;
+    public const float ReadyHeight = 56f;
+    public const float StartY = -76f;
+    public const float StartHeight = 56f;
+
+    // Rodape.
+    public const float NetStatusY = -224f;
+    public const float NetStatusHeight = 40f;
+    public const float BackY = -290f;
+    public const float BackWidth = 270f;
+    public const float BackHeight = 56f;
+
+    public static readonly Color CardColor = new Color(0.05f, 0.12f, 0.13f, 0.6f);
 }
