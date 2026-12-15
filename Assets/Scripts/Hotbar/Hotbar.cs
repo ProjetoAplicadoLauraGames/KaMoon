@@ -3,10 +3,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// Hotbar por jogador (task #21). Não precisa de setup na cena:
-/// constrói a sua barra (UGUI) em runtime.
-/// P1: teclas 1-4 escolhem slot, G usa. P2: d-pad esq/dir muda,
-/// R3 usa. Slot 0 é a lanterna por defeito.
+/// Hotbar por jogador (task #21). A UI guardada na cena e ligada em Awake.
+/// O jogador local aceita teclas 1-4/G e comando (d-pad esq/dir muda de
+/// slot, R3 usa) em simultâneo. Slot 0 é a lanterna por defeito.
 /// </summary>
 public class Hotbar : MonoBehaviour
 {
@@ -77,6 +76,9 @@ public class Hotbar : MonoBehaviour
         }
 
         useKeyboard = true;
+        // O jogador local usa teclado e comando na mesma hotbar (D-pad muda
+        // de slot, R3 usa); a hotbar remota ja saiu acima com ativa = false.
+        useGamepad = true;
         if (hotbarCanvas != null && !hotbarCanvas.gameObject.activeSelf) hotbarCanvas.gameObject.SetActive(true);
         if (useKeyP1 == Key.F) useKeyP1 = Key.G;
         NormalizeItems();
