@@ -152,6 +152,12 @@ public class MainMenu : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f;
+        // Em rede recarregar a cena deixava a ligação e o NetworkManager pendurados.
+        if (NetMatch.Ligado)
+        {
+            RetornoAoMenu.Iniciar("StartMenu");
+            return;
+        }
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
