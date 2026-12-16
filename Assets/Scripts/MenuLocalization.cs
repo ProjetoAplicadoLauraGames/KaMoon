@@ -64,7 +64,14 @@ public enum MenuTextKey
     WinTitle,
     WinSubtitle,
     WinPlayAgain,
-    WinQuit
+    WinQuit,
+    // Ecrã de derrota (também no fim, pela mesma razão).
+    GameOverTitle,
+    GameOverSubtitle,
+    GameOverTimeLabel,
+    GameOverObjectivesLabel,
+    GameOverPlayAgain,
+    GameOverQuit
 }
 
 public static class MenuLocalization
@@ -162,6 +169,14 @@ public static class MenuLocalization
                 : "You disarmed the station in time. Well played.";
             case MenuTextKey.WinPlayAgain: return portugues ? "Jogar de novo" : "Play again";
             case MenuTextKey.WinQuit: return portugues ? "Menu inicial" : "Main menu";
+            case MenuTextKey.GameOverTitle: return portugues ? "MISSÃO FALHADA" : "MISSION FAILED";
+            case MenuTextKey.GameOverSubtitle: return portugues
+                ? "A estação explodiu antes de ser desarmada."
+                : "The station exploded before it was disarmed.";
+            case MenuTextKey.GameOverTimeLabel: return portugues ? "TEMPO RESTANTE" : "TIME REMAINING";
+            case MenuTextKey.GameOverObjectivesLabel: return portugues ? "OBJETIVOS CONCLUÍDOS" : "OBJECTIVES COMPLETE";
+            case MenuTextKey.GameOverPlayAgain: return portugues ? "Jogar de novo" : "Play again";
+            case MenuTextKey.GameOverQuit: return portugues ? "Menu inicial" : "Main menu";
             default: return key.ToString();
         }
     }
