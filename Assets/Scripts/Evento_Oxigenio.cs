@@ -4,7 +4,7 @@ using UnityEngine;
 public class EventoOxigenio : MonoBehaviour
 {
     [Header("Disparo do Evento (segundos)")]
-    [Tooltip("180 segundos = 3 minutos após o início da partida")]
+    [Tooltip("180 segundos = 3 minutos apï¿½s o inï¿½cio da partida")]
     public float tempoParaDisparar = 180f;
     [Tooltip("Ativa para disparar logo aos 5 segundos (para testar rapidamente)")]
     public bool modoTesteRapido = true;
@@ -12,21 +12,21 @@ public class EventoOxigenio : MonoBehaviour
     public bool repetirEvento = false;
     public float intervaloRepeticao = 180f;
 
-    [Header("Alarme e Sincronização (segundos)")]
-    [Tooltip("Tempo limite para os dois jogadores carregarem no botão")]
+    [Header("Alarme e Sincronizaï¿½ï¿½o (segundos)")]
+    [Tooltip("Tempo limite para os dois jogadores carregarem no botï¿½o")]
     public float duracaoAlarme = 15f;
-    [Tooltip("Diferença máxima entre o clique do P1 e do P2 para contar como 'ao mesmo tempo'")]
+    [Tooltip("Diferenï¿½a mï¿½xima entre o clique do P1 e do P2 para contar como 'ao mesmo tempo'")]
     public float toleranciaSincronizacao = 1.5f;
 
-    [Header("UI Opcional (Aviso no Ecrã)")]
+    [Header("UI Opcional (Aviso no Ecrï¿½)")]
     [Tooltip("Painel ou objeto de aviso que aparece durante o alarme (opcional)")]
     public GameObject painelAlertaUI;
     [Tooltip("Texto TMP para mostrar a contagem decrescente dos 15s (opcional)")]
     public TMP_Text textoContagemAlarme;
 
-    [Header("Luzes e Áudio Opcionais")]
+    [Header("Luzes e ï¿½udio Opcionais")]
     public Light[] luzesEmergencia;
-    public AudioSource audioAlarme;
+    public AudioSource[] audioAlarme;
     public AudioClip somBotaoPressionado;
     public AudioClip somOxigenioEstabilizado;
 
@@ -69,10 +69,10 @@ public class EventoOxigenio : MonoBehaviour
 
         if (textoContagemAlarme != null)
         {
-            textoContagemAlarme.text = $"OXIGÉNIO CRÍTICO! SINCRONIZEM OS TERMINAIS: {Mathf.CeilToInt(Mathf.Max(0f, tempoRestanteAlarme))}s";
+            textoContagemAlarme.text = $"OXIGï¿½NIO CRï¿½TICO! SINCRONIZEM OS TERMINAIS: {Mathf.CeilToInt(Mathf.Max(0f, tempoRestanteAlarme))}s";
         }
 
-        // Pisca luzes de emergência se existirem
+        // Pisca luzes de emergï¿½ncia se existirem
         if (luzesEmergencia != null && luzesEmergencia.Length > 0)
         {
             bool ligada = Mathf.PingPong(Time.time * 4f, 1f) > 0.5f;
@@ -82,12 +82,12 @@ public class EventoOxigenio : MonoBehaviour
             }
         }
 
-        // Acabou o tempo -> Oxigénio esgotado -> Game Over
+        // Acabou o tempo -> Oxigï¿½nio esgotado -> Game Over
         if (tempoRestanteAlarme <= 0f)
         {
             AlarmeAtivo = false;
             DefinirEmergenciaVisual(false);
-            Debug.Log("<color=red>[OXIGÉNIO] O oxigénio da base acabou! Game Over!</color>");
+            Debug.Log("<color=red>[OXIGï¿½NIO] O oxigï¿½nio da base acabou! Game Over!</color>");
 
             GameOverManager gm = FindAnyObjectByType<GameOverManager>();
             if (gm != null) gm.GameOver();
@@ -106,16 +106,18 @@ public class EventoOxigenio : MonoBehaviour
 
         DefinirEmergenciaVisual(true);
 
-        if (audioAlarme != null)
+        if (audioAlarme[0] != null)
         {
-            audioAlarme.loop = true;
-            audioAlarme.Play();
+            audioAlarme[0].loop = true;
+            audioAlarme[0].Play();
+            audioAlarme[1].loop = true;
+            audioAlarme[1].Play();
         }
 
         foreach (var t in terminais)
             if (t != null) t.AtualizarEstadoTerminal(true, false);
 
-        Debug.Log("<color=red>[OXIGÉNIO] ALARME! Têm 15 segundos para carregar nos dois terminais ao mesmo tempo!</color>");
+        Debug.Log("<color=red>[OXIGï¿½NIO] ALARME! Tï¿½m 15 segundos para carregar nos dois terminais ao mesmo tempo!</color>");
     }
 
     public void RegistarCliqueJogador(int jogador)
@@ -127,18 +129,15 @@ public class EventoOxigenio : MonoBehaviour
         if (jogador == 1)
         {
             ultimoCliqueP1 = agora;
-            Debug.Log("<color=yellow>[OXIGÉNIO] Player 1 carregou no terminal!</color>");
+            Debug.Log("<color=yellow>[OXIGï¿½NIO] Player 1 carregou no terminal!</color>");
         }
         else if (jogador == 2)
         {
             ultimoCliqueP2 = agora;
-            Debug.Log("<color=yellow>[OXIGÉNIO] Player 2 carregou no terminal!</color>");
+            Debug.Log("<color=yellow>[OXIGï¿½NIO] Player 2 carregou no terminal!</color>");
         }
 
-        if (audioAlarme != null && somBotaoPressionado != null)
-            audioAlarme.PlayOneShot(somBotaoPressionado);
-
-        // Verifica se ambos carregaram dentro da janela de tolerância ("ao mesmo tempo")
+        // Verifica se ambos carregaram dentro da janela de tolerï¿½ncia ("ao mesmo tempo")
         if (Mathf.Abs(ultimoCliqueP1 - ultimoCliqueP2) <= toleranciaSincronizacao)
         {
             EstabilizarOxigenio();
@@ -150,11 +149,10 @@ public class EventoOxigenio : MonoBehaviour
         AlarmeAtivo = false;
         DefinirEmergenciaVisual(false);
 
-        if (audioAlarme != null)
+        if (audioAlarme[0] != null)
         {
-            audioAlarme.Stop();
-            if (somOxigenioEstabilizado != null)
-                audioAlarme.PlayOneShot(somOxigenioEstabilizado);
+            audioAlarme[0].Stop();
+            audioAlarme[1].Stop();
         }
 
         foreach (var t in terminais)
@@ -163,7 +161,7 @@ public class EventoOxigenio : MonoBehaviour
         if (repetirEvento)
             cronometroDisparo = intervaloRepeticao;
 
-        Debug.Log("<color=green>[OXIGÉNIO] Terminais sincronizados! Oxigénio estabilizado!</color>");
+        Debug.Log("<color=green>[OXIGï¿½NIO] Terminais sincronizados! Oxigï¿½nio estabilizado!</color>");
     }
 
     private void DefinirEmergenciaVisual(bool ativo)
