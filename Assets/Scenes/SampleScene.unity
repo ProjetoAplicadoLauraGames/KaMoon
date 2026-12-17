@@ -2546,6 +2546,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   Bomba: {fileID: 1478858594}
   GameOverUI: {fileID: 1332752248}
+  cartao: {fileID: 0}
+  botaoRepetir: {fileID: 0}
+  botaoSair: {fileID: 0}
+  textoTempo: {fileID: 0}
+  textoObjetivos: {fileID: 0}
 --- !u!1 &319544635
 GameObject:
   m_ObjectHideFlags: 0
@@ -15319,6 +15324,10 @@ MonoBehaviour:
   painel: {fileID: 2100141981}
   botaoRepetir: {fileID: 1987399907}
   botaoSair: {fileID: 2143078330}
+  cartao: {fileID: 0}
+  grupoCartao: {fileID: 0}
+  textoTempoRestante: {fileID: 0}
+  textoObjetivos: {fileID: 0}
 --- !u!114 &1910249115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16043,6 +16052,14 @@ PrefabInstance:
       propertyPath: somAcerto
       value: 
       objectReference: {fileID: 8300000, guid: 30208570c8cf65642bad0d9763949f8c, type: 3}
+    - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: audioAcerto
+      value: 
+      objectReference: {fileID: 8300000, guid: 30208570c8cf65642bad0d9763949f8c, type: 3}
+    - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
+      propertyPath: audioSource
+      value: 
+      objectReference: {fileID: 1972456823}
     - target: {fileID: 7577298647993501994, guid: cb25086a4f3a6c040bde2a68642d2e5c, type: 3}
       propertyPath: painelPuzzle
       value: 

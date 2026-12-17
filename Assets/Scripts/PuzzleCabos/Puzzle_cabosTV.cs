@@ -10,6 +10,11 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     [Header("Botoes")]
     public Button[] cabos;
 
+    [Header("Audio")]
+    public AudioSource audioSource;
+    public AudioClip audioAcerto;
+    public AudioClip audioErro;
+
     [Header("Regras")]
     [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
     [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
@@ -23,7 +28,11 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     public string IdObjetivo => "Cabos";
     public bool Resolvido => moduloResolvido;
 
-    void Awake() => ObjetivosPartida.Registar(this);
+    void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        ObjetivosPartida.Registar(this);
+    }
 
     void OnDestroy() => ObjetivosPartida.Desregistar(this);
 
@@ -31,6 +40,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     private void ConcluirModulo()
     {
         moduloResolvido = true;
+        audioSource.PlayOneShot(audioAcerto);
         ObjetivosPartida.MarcarResolvido(IdObjetivo);
     }
 
