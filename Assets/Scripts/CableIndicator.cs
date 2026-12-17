@@ -19,7 +19,7 @@ public class CableIndicator : MonoBehaviour, IInteragivel
         }
         else
         {
-            StartCoroutine(TypeTextRoutine("The radio seems to indicate the number " + puzzleCabos.indiceCaboCorreto + "."));
+            StartCoroutine(TypeTextRoutine("The radio seems to indicate the number " + (puzzleCabos.indiceCaboCorreto + 1) + "."));
         }
     }
 

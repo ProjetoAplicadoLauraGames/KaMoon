@@ -10,9 +10,14 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     [Header("Botoes")]
     public Button[] cabos;
 
+    [Header("Audio")]
+    private AudioSource audioSource;
+    [SerializeField] private AudioClip somAcerto;
+    [SerializeField] private AudioClip somErro;
+
     [Header("Regras")]
     [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
-    [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
+    [HideInInspector] public int indiceCaboCorreto;
 
     private bool moduloResolvido = false;
     private PlayerInteraction[] interacoesJogadores;
@@ -21,7 +26,11 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     public string IdObjetivo => "Cabos";
     public bool Resolvido => moduloResolvido;
 
-    void Awake() => ObjetivosPartida.Registar(this);
+    void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        ObjetivosPartida.Registar(this);
+    }
 
     void OnDestroy() => ObjetivosPartida.Desregistar(this);
 
@@ -29,6 +38,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     private void ConcluirModulo()
     {
         moduloResolvido = true;
+        if (audioSource != null && somAcerto != null) audioSource.PlayOneShot(somAcerto);
         ObjetivosPartida.MarcarResolvido(IdObjetivo);
     }
 
@@ -46,7 +56,7 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 
     void Start()
     {
-        indiceCaboCorreto = Random.Range(0, cabos.Length);
+        indiceCaboCorreto = Random.Range(0, cabos.Length - 1);
         interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
 
         if (painelPuzzle != null)

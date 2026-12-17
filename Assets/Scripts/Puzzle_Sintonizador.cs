@@ -29,7 +29,6 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 
     [Header("�udio (Opcional)")]
     public AudioSource audioEstatica;
-    public AudioSource audioFeedback;
     public AudioClip somSintonizado;
 
     private AudioSource audioSource;
@@ -247,7 +246,11 @@ public class Puzzle_Sintonizador : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         MudarCorLinha(linhaJogador, Color.green);
 
         if (audioEstatica != null) audioEstatica.Stop();
-        if (audioFeedback != null && somSintonizado != null) audioFeedback.PlayOneShot(somSintonizado);
+        if (audioSource != null && somSintonizado != null){
+            audioSource.loop = false;
+            audioSource.clip = somSintonizado;
+            audioSource.Play();
+        }
 
         Debug.Log("<color=green>SINAL SINTONIZADO COM SUCESSO!</color>");
         Invoke(nameof(FecharPuzzle), 1.2f);

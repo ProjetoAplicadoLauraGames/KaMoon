@@ -34,6 +34,9 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel, IPuzzleObjetivo
 
     [Header("Audio Placa")]
     [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip somTampa;
+    [SerializeField] private AudioClip somAcerto;
+    [SerializeField] private AudioClip somErro;
 
     private string codigoAtual = "";
     private bool puzzleResolvido = false;
@@ -64,6 +67,7 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         if (puzzleResolvido) return;
         puzzleResolvido = true;
         if (textoDisplay != null) textoDisplay.text = "OK!";
+        if (audioSource != null && somAcerto != null) audioSource.PlayOneShot(somAcerto);
         // So fecha se o painel estiver aberto: nao rouba o controlo a outro puzzle.
         if (painelKeypad != null && painelKeypad.activeSelf) FecharKeypad();
     }
@@ -122,7 +126,7 @@ public class Puzzle_Keypad : MonoBehaviour, IInteragivel, IPuzzleObjetivo
             tampaFora = true;
             if (tampaKeypad != null) tampaKeypad.transform.position= destinoTampa.position;
             StartCoroutine(TypeTextRoutine("The keypad is now accessible."));
-            if (audioSource != null) audioSource.Play();
+            if (audioSource != null && somTampa != null) audioSource.PlayOneShot(somTampa);
             return;
         }
 

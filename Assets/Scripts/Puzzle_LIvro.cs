@@ -28,6 +28,7 @@ public class PuzzleEstante3D : MonoBehaviour, IPuzzleObjetivo
     public AudioSource audioSource;
     public AudioClip somClique;
     public AudioClip somErro;
+    public AudioClip somAcerto;
 
     private int indiceAtual = 0;
     private bool puzzleAtivo = false;
@@ -187,6 +188,7 @@ public class PuzzleEstante3D : MonoBehaviour, IPuzzleObjetivo
             GameTimer.RegistarAcerto();
             resolvido = true;
             ObjetivosPartida.MarcarResolvido(IdObjetivo);
+            audioSource.PlayOneShot(somAcerto);
             Debug.Log("<color=green>LIVRO AZUL ACIONADO!</color>");
 
             yield return new WaitForSeconds(1.0f);

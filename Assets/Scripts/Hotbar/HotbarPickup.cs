@@ -11,7 +11,7 @@ public class HotbarPickup : MonoBehaviour
     [SerializeField] private HotbarItem item;
 
     [Tooltip("0 = qualquer jogador apanha. 1/2 = só esse jogador.")]
-    [SerializeField] private int onlyPlayerNumber = 0;
+    [SerializeField] private int onlyPlayerNumber;
 
     [Tooltip("Destrói ao apanhar. OFF = só desativa (para respawn manual).")]
     [SerializeField] private bool destroyOnPickup = true;
