@@ -45,6 +45,7 @@ public class MainMenu : MonoBehaviour
         if (teclado != null)
         {
             navegou |= teclado.upArrowKey.wasPressedThisFrame || teclado.downArrowKey.wasPressedThisFrame
+                    || teclado.leftArrowKey.wasPressedThisFrame || teclado.rightArrowKey.wasPressedThisFrame
                     || teclado.wKey.wasPressedThisFrame || teclado.sKey.wasPressedThisFrame;
         }
 
@@ -52,7 +53,9 @@ public class MainMenu : MonoBehaviour
         if (comando != null)
         {
             navegou |= comando.dpad.up.wasPressedThisFrame || comando.dpad.down.wasPressedThisFrame
-                    || comando.leftStick.up.wasPressedThisFrame || comando.leftStick.down.wasPressedThisFrame;
+                    || comando.dpad.left.wasPressedThisFrame || comando.dpad.right.wasPressedThisFrame
+                    || comando.leftStick.up.wasPressedThisFrame || comando.leftStick.down.wasPressedThisFrame
+                    || comando.leftStick.left.wasPressedThisFrame || comando.leftStick.right.wasPressedThisFrame;
         }
 
         if (navegou)
@@ -136,6 +139,9 @@ public class MainMenu : MonoBehaviour
         if (briefingPanel == null) return;
         briefingPanel.SetActive(false);
         gameObject.SetActive(true);
+        // Sem isto regressa-se ao menu sem foco: com comando nao ha navegacao.
+        if (firstSelectedButton != null && EventSystem.current != null)
+            firstSelectedButton.Select();
     }
 
     public void QuitApplication()
@@ -152,6 +158,12 @@ public class MainMenu : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f;
+        // Em rede recarregar a cena deixava a ligação e o NetworkManager pendurados.
+        if (NetMatch.Ligado)
+        {
+            RetornoAoMenu.Iniciar("StartMenu");
+            return;
+        }
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

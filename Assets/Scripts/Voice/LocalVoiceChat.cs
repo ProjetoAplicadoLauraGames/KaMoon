@@ -8,7 +8,8 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Voz com push-to-talk e auto-escuta para testar o microfone.
 /// Usa a entrada predefinida do sistema em cada transmissão.
-/// P1: V. P2: RB no comando, com B como alternativa no teclado.
+/// Em rede o jogador local fala com V ou RB no comando (B tambem). Fora de
+/// rede, V e o P1 e RB/B sao o P2, como antes.
 ///
 /// Numa partida de rede o microfone é capturado a 16 kHz e enviado ao servidor em frames PCM
 /// pelo canal não fiável; o servidor reencaminha para o outro jogador, que os
@@ -19,9 +20,9 @@ using UnityEngine.InputSystem;
 public class LocalVoiceChat : MonoBehaviour
 {
     [Header("Push-to-talk (Input System)")]
-    [Tooltip("P1 usa teclado+rato.")]
+    [Tooltip("Tecla V: P1, e tambem o P2 na sala 2.")]
     [SerializeField] private string talkBindingP1 = "<Keyboard>/v";
-    [Tooltip("P2 usa comando (RB).")]
+    [Tooltip("RB no comando: jogador local em rede; P2 fora de rede.")]
     [SerializeField] private string talkBindingP2 = "<Gamepad>/rightShoulder";
     [SerializeField] private string talkBindingP2Fallback = "<Keyboard>/b";
 
@@ -110,9 +111,15 @@ public class LocalVoiceChat : MonoBehaviour
         talkActionP2 = new InputAction("TalkP2", InputActionType.Button);
         talkActionP2.AddBinding(talkBindingP2);
         talkActionP2.AddBinding(talkBindingP2Fallback);
-        talkActionP2.performed += _ => StartTransmit(2);
-        talkActionP2.canceled += _ => StopTransmit(2);
+        talkActionP2.performed += _ => StartTransmit(JogadorDaAcaoP2);
+        talkActionP2.canceled += _ => StopTransmit(JogadorDaAcaoP2);
     }
+
+    /// <summary>
+    /// Jogador a quem a acao RB/B fala: em rede e a sala deste PC (o P1 tambem
+    /// tem push-to-talk no comando); fora de rede mantem-se o P2 de sempre.
+    /// </summary>
+    private int JogadorDaAcaoP2 => NetMatch.EmPartida ? (GameSession.room == 2 ? 2 : 1) : 2;
 
     /// <summary>Verdadeiro se a bateria do jogador bloqueia o voice (task #17).</summary>
     private bool BatteryDepleted(int player)
@@ -169,9 +176,13 @@ public class LocalVoiceChat : MonoBehaviour
 
     private bool IsTalkHeld(int player)
     {
-        return player == 1 || GameSession.room == 2
-            ? talkActionP1.IsPressed() || (player == 2 && talkActionP2.IsPressed())
-            : talkActionP2.IsPressed();
+        // P1 (sala 1): V ou RB. P2: RB/B e, na sala 2, tambem o V. Fora de
+        // rede o RB/B falam como P2, como antes.
+        if (player == 1)
+            return talkActionP1.IsPressed() || (NetMatch.EmPartida && talkActionP2.IsPressed());
+        if (player == 2 && GameSession.room == 2)
+            return talkActionP1.IsPressed() || talkActionP2.IsPressed();
+        return talkActionP2.IsPressed();
     }
 
     private void StartTransmit(int player)

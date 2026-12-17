@@ -383,7 +383,8 @@ public class NetMatch : MonoBehaviour
         caboResolvido = caboResolvido,
         derrota = derrota,
         vitoria = vitoria,
-        objetivosFeitos = ObjetivosPartida.ListaFeitos()
+        objetivosFeitos = ObjetivosPartida.ListaFeitos(),
+        indiceCaboCorreto = IndiceCaboCorreto()
     };
 
     private int SalaDoCliente(NetworkConnectionToClient conn)
@@ -473,6 +474,9 @@ public class NetMatch : MonoBehaviour
         Derrota = msg.derrota;
         Vitoria = msg.vitoria;
         ObjetivosPartida.AplicarFeitos(msg.objetivosFeitos);
+        // O índice do cabo certo vem do servidor: sorteado em cada PC, divergia.
+        PuzzleCabosTV cabos = FindAnyObjectByType<PuzzleCabosTV>();
+        if (cabos != null) cabos.DefinirIndiceCaboCorreto(msg.indiceCaboCorreto);
 
         if (msg.vitoria && !vitoriaAplicada)
         {
@@ -590,6 +594,14 @@ public class NetMatch : MonoBehaviour
             {
                 camLocal.enabled = true;
                 camLocal.rect = new Rect(0f, 0f, 1f, 1f);
+            }
+
+            // O jogador local interage com E e com o botao A do comando nas
+            // duas salas; so o avatar local recebe input (ver remoto abaixo).
+            foreach (PlayerInteraction interacao in local.GetComponentsInChildren<PlayerInteraction>(true))
+            {
+                interacao.usarComando = true;
+                interacao.usarTeclado = true;
             }
         }
 
