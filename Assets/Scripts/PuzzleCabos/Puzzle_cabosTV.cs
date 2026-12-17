@@ -15,6 +15,8 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
 
     private bool moduloResolvido = false;
+    // Em rede o índice vem do servidor; sem isto o Start voltava a sortear o seu.
+    private bool indiceDefinidoPelaRede;
     private PlayerInteraction[] interacoesJogadores;
 
     // ---- Objetivo da partida (conta para a vitoria) ----
@@ -44,9 +46,17 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         FecharPuzzle();
     }
 
+    /// <summary>Em rede quem manda é o índice do servidor (ver NetMatch).</summary>
+    public void DefinirIndiceCaboCorreto(int indice)
+    {
+        if (cabos == null || indice < 0 || indice >= cabos.Length) return;
+        indiceCaboCorreto = indice;
+        indiceDefinidoPelaRede = true;
+    }
+
     void Start()
     {
-        indiceCaboCorreto = Random.Range(0, cabos.Length);
+        if (!indiceDefinidoPelaRede) indiceCaboCorreto = Random.Range(0, cabos.Length);
         interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
 
         if (painelPuzzle != null)

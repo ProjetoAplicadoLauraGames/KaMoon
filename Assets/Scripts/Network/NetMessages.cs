@@ -64,6 +64,7 @@ public struct EstadoPartidaMessage : NetworkMessage
     public bool derrota;
     public bool vitoria;
     public string objetivosFeitos; // ids separados por '|'
+    public int indiceCaboCorreto; // sorteado no servidor; replicar para os dois PCs concordarem
 }
 
 /// <summary>
