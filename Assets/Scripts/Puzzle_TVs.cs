@@ -29,8 +29,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     public float intervaloEntreLuzes = 0.25f;
 
     [Header("�udio (Opcional)")]
-    public AudioSource audioSource;
-    public AudioClip somBeep;
+    public AudioSource[] audioSource;
     public AudioClip somAcerto;
     public AudioClip somErro;
 
@@ -117,7 +116,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         {
             int tvIndex = sequenciaGerada[i];
             DefinirCorTV(tvIndex, corSequencia);
-            if (audioSource != null && somBeep != null) audioSource.PlayOneShot(somBeep);
+            if (audioSource[tvIndex] != null) audioSource[tvIndex].PlayOneShot(audioSource[tvIndex].clip);
 
             yield return new WaitForSeconds(tempoLuzAcesa);
 
@@ -184,7 +183,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     {
         if (tvEscolhida == sequenciaGerada[passoAtualJogador])
         {
-            if (audioSource != null && somBeep != null) audioSource.PlayOneShot(somBeep);
+            if (audioSource[tvEscolhida] != null) audioSource[tvEscolhida].PlayOneShot(audioSource[tvEscolhida].clip);
             passoAtualJogador++;
 
             if (passoAtualJogador >= sequenciaGerada.Count)
@@ -213,7 +212,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     {
         GameTimer.RegistarErro();
         aMostrarSequencia = true;
-        if (audioSource != null && somErro != null) audioSource.PlayOneShot(somErro);
+        if (audioSource != null && somErro != null) audioSource[0].PlayOneShot(somErro);
 
         for (int i = 0; i < ecrasTV.Length; i++) DefinirCorTV(i, corErro);
         yield return new WaitForSeconds(0.6f);
@@ -226,7 +225,7 @@ public class Puzzle_SequenciaTVs : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         GameTimer.RegistarAcerto();
         puzzleResolvido = true;
         ObjetivosPartida.MarcarResolvido(IdObjetivo);
-        if (audioSource != null && somAcerto != null) audioSource.PlayOneShot(somAcerto);
+        if (audioSource[0] != null && somAcerto != null) audioSource[0].PlayOneShot(somAcerto);
 
         for (int i = 0; i < ecrasTV.Length; i++) DefinirCorTV(i, corAcerto);
         Debug.Log("<color=green>PUZZLE DAS TVS RESOLVIDO!</color>");
