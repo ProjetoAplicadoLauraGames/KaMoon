@@ -43,6 +43,8 @@ public class ModeMenu : MonoBehaviour
     private RectTransform listaSalas;
     private TMP_Text estadoSalas;
     private string assinaturaSalas;
+    private GameObject ultimoFocoLobby;
+    private bool tinhaFocoLobby;
 
     private static bool Ligado => NetworkClient.active || NetworkServer.active;
 
@@ -169,6 +171,9 @@ public class ModeMenu : MonoBehaviour
         lobbyPanel.SetActive(false);
         modePanel.SetActive(false);
         if (mainMenu != null) mainMenu.gameObject.SetActive(true);
+        // Foco inicial visivel ao regressar com comando (o OnEnable do menu limpa a selecao).
+        if (mainMenu != null && mainMenu.firstSelectedButton != null && EventSystem.current != null)
+            mainMenu.firstSelectedButton.Select();
     }
 
     private void EscolherSala(int sala)
@@ -283,6 +288,38 @@ public class ModeMenu : MonoBehaviour
         PintarSala(roomTwoLabel, LobbySession.Sala == 2);
 
         DisporLobby();
+        ReporFocoLobby();
+    }
+
+    /// <summary>
+    /// Se o controlo focado foi desativado (ex.: o CriarSala ao ligar), o
+    /// EventSystem fica sem selecao e o comando deixa de navegar. Nesse caso
+    /// o foco passa para o proximo controlo visivel do lobby. Uma selecao
+    /// limpa de proposito (rato) nao e tocada.
+    /// </summary>
+    private void ReporFocoLobby()
+    {
+        if (lobbyPanel == null || !lobbyPanel.activeInHierarchy || EventSystem.current == null) return;
+
+        GameObject atual = EventSystem.current.currentSelectedGameObject;
+        if (atual != null && atual.activeInHierarchy)
+        {
+            ultimoFocoLobby = atual;
+            tinhaFocoLobby = true;
+            return;
+        }
+
+        if (!tinhaFocoLobby) return;
+        if (ultimoFocoLobby != null && ultimoFocoLobby.activeInHierarchy) return;
+
+        if (startButton != null && startButton.gameObject.activeInHierarchy && startButton.interactable)
+            Focar(startButton);
+        else if (readyButton != null && readyButton.gameObject.activeInHierarchy)
+            Focar(readyButton);
+        else if (roomChoice != null && roomChoice.activeInHierarchy)
+            Focar(roomOneButton);
+        else
+            Focar(createButton);
     }
 
     private string TextoEstado(bool ligado, bool confirmado, bool anfitriao, List<LobbyPlayer> jogadores)

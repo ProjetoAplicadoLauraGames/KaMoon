@@ -55,8 +55,9 @@ public class GestorLanternas : MonoBehaviour
         // alterna a propria lanterna. O servidor decide o dono pela ligacao (sala).
         bool pedido = Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
 
-        // O botao Y do comando mantem-se como alternativa do Player 2.
-        if (GameSession.room == 2 && Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame)
+        // O botao Y do comando alterna a lanterna nas duas salas (o servidor
+        // decide o dono pela ligacao); no modo local o Y continua o P2.
+        if (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame)
             pedido = true;
 
         if (pedido) NetMatch.PedirLanterna();

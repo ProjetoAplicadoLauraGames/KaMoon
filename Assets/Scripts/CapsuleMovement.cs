@@ -13,8 +13,8 @@ public class CapsuleMovement : MonoBehaviour
     [SerializeField] private bool useArrowKeys = false;
     [SerializeField] private float moveSpeed = 6f;
 
-    [Header("Comando (Player 2)")]
-    [Tooltip("Se ativo, usa o gamepad (leftStick para mover). Faz fallback para teclado se não houver comando.")]
+    [Header("Comando")]
+    [Tooltip("Se ativo, usa o gamepad (leftStick para mover). Em rede o jogador local usa sempre teclado e comando em simultâneo; fora de rede mantém-se o esquema do prefab. Faz fallback para teclado se não houver comando.")]
     [SerializeField] private bool useGamepad = false;
     [SerializeField] private float gamepadSensitivity = 2.2f;
     [SerializeField] private float stickDeadzone = 0.15f;
@@ -63,18 +63,15 @@ public class CapsuleMovement : MonoBehaviour
         set => gamepadSensitivity = value;
     }
 
+    // Em rede o jogador local (sala 1 ou 2) aceita teclado e comando em
+    // simultaneo; o avatar remoto e desligado pelo NetMatch. Fora de rede
+    // mantem-se o esquema de cada prefab (P1 teclado, P2 comando/setas).
+    private bool EmPartida => NetMatch.EmPartida;
+    private bool AceitaComando => useGamepad || EmPartida;
+    private bool AceitaRato => mouseLook || EmPartida;
+
     private void Awake()
     {
-        if (GameSession.room == 2)
-        {
-            // Em rede o P2 tem o mesmo controlo do P1 (WASD + rato) na sua maquina.
-            // O Player2.prefab traz useGamepad = true; aqui o stick roubaria
-            // prioridade ao teclado.
-            useGamepad = false;
-            useArrowKeys = false;
-            mouseLook = true;
-        }
-
         mouseSensitivity = PlayerPrefs.GetFloat("MouseSensitivity", mouseSensitivity);
         gamepadSensitivity = PlayerPrefs.GetFloat("GamepadSensitivity", gamepadSensitivity);
 
@@ -106,7 +103,9 @@ public class CapsuleMovement : MonoBehaviour
 
     public void AplicarCursor()
     {
-        if ((!useGamepad || GameSession.room == 2) && mouseLook && lockCursor)
+        // Em jogo o cursor fica bloqueado tambem para quem joga so com comando;
+        // a pausa e os menus libertam-no (PauseMenu).
+        if (lockCursor && (AceitaRato || EmPartida))
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -140,9 +139,9 @@ public class CapsuleMovement : MonoBehaviour
     {
         moveInput = Vector3.zero;
 
-        // P2: tenta gamepad primeiro, com fallback para teclado
-        // (permite testar sem comando ligado).
-        if (useGamepad)
+        // Comando primeiro, mas so conta acima da deadzone; sem input do
+        // stick, o teclado continua a funcionar (permite testar sem comando).
+        if (AceitaComando)
         {
             Gamepad gamepad = Gamepad.current;
             if (gamepad != null)
@@ -161,7 +160,9 @@ public class CapsuleMovement : MonoBehaviour
         if (keyboard == null)
             return;
 
-        if (useArrowKeys)
+        // Em rede o fallback de teclado e o WASD nas duas salas; as setas
+        // so se mantem no esquema local do P2.
+        if (useArrowKeys && !EmPartida)
         {
             moveInput.z = (keyboard.upArrowKey.isPressed ? 1f : 0f) + (keyboard.downArrowKey.isPressed ? -1f : 0f);
             moveInput.x = (keyboard.rightArrowKey.isPressed ? 1f : 0f) + (keyboard.leftArrowKey.isPressed ? -1f : 0f);
@@ -180,9 +181,8 @@ public class CapsuleMovement : MonoBehaviour
         if (playerCamera == null)
             return;
 
-        // P2 com comando: rightStick controla yaw/pitch.
-        // Funciona mesmo com mouseLook=false (só P1 usa rato).
-        if (useGamepad)
+        // Comando: rightStick controla yaw/pitch e tem prioridade sobre o rato.
+        if (AceitaComando)
         {
             Gamepad gamepad = Gamepad.current;
             if (gamepad != null)
@@ -200,12 +200,12 @@ public class CapsuleMovement : MonoBehaviour
                 }
             }
 
-            // Sem input do stick: se mouseLook=false, P2 fica sem look (3ª pessoa / setas).
-            if (!mouseLook)
+            // Sem input do stick, cai para o rato de quem tem rato ativo.
+            if (!AceitaRato)
                 return;
         }
 
-        if (!mouseLook)
+        if (!AceitaRato)
             return;
 
         Mouse mouse = Mouse.current;
