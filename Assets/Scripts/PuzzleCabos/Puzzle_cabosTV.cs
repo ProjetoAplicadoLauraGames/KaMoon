@@ -10,27 +10,20 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     [Header("Botoes")]
     public Button[] cabos;
 
-    [Header("Audio")]
-    private AudioSource audioSource;
-    [SerializeField] private AudioClip somAcerto;
-    [SerializeField] private AudioClip somErro;
-
     [Header("Regras")]
     [Tooltip("Indice do cabo certo (0=1º cabo, 1=2º cabo, etc.)")]
-    [HideInInspector] public int indiceCaboCorreto;
+    [HideInInspector] public int indiceCaboCorreto; // Ex: segundo cabo (Azul)
 
     private bool moduloResolvido = false;
+    // Em rede o índice vem do servidor; sem isto o Start voltava a sortear o seu.
+    private bool indiceDefinidoPelaRede;
     private PlayerInteraction[] interacoesJogadores;
 
     // ---- Objetivo da partida (conta para a vitoria) ----
     public string IdObjetivo => "Cabos";
     public bool Resolvido => moduloResolvido;
 
-    void Awake()
-    {
-        audioSource = GetComponent<AudioSource>();
-        ObjetivosPartida.Registar(this);
-    }
+    void Awake() => ObjetivosPartida.Registar(this);
 
     void OnDestroy() => ObjetivosPartida.Desregistar(this);
 
@@ -38,7 +31,6 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
     private void ConcluirModulo()
     {
         moduloResolvido = true;
-        if (audioSource != null && somAcerto != null) audioSource.PlayOneShot(somAcerto);
         ObjetivosPartida.MarcarResolvido(IdObjetivo);
     }
 
@@ -54,9 +46,17 @@ public class PuzzleCabosTV : MonoBehaviour, IInteragivel, IPuzzleObjetivo
         FecharPuzzle();
     }
 
+    /// <summary>Em rede quem manda é o índice do servidor (ver NetMatch).</summary>
+    public void DefinirIndiceCaboCorreto(int indice)
+    {
+        if (cabos == null || indice < 0 || indice >= cabos.Length) return;
+        indiceCaboCorreto = indice;
+        indiceDefinidoPelaRede = true;
+    }
+
     void Start()
     {
-        indiceCaboCorreto = Random.Range(0, cabos.Length - 1);
+        if (!indiceDefinidoPelaRede) indiceCaboCorreto = Random.Range(0, cabos.Length);
         interacoesJogadores = FindObjectsByType<PlayerInteraction>(FindObjectsSortMode.None);
 
         if (painelPuzzle != null)
